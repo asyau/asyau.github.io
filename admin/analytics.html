@@ -23,7 +23,7 @@ function token(){try{var raw=localStorage.getItem('sb-'+REF+'-auth-token');if(!r
 async function getTok(){var t=token();if(typeof t==='string')return t;
  if(t&&t.refresh){var r=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:t.refresh})});
  if(r.ok){var j=await r.json();try{localStorage.setItem('sb-'+REF+'-auth-token',JSON.stringify(j));}catch(e){}return j.access_token}}return null}
-function top(rows,keyf,n){var m={};rows.forEach(function(r){var k=keyf(r);if(!k)return;m[k]=(m[k]||0)+1});return Object.entries(m).sort(function(a,b){return b[1]-a[1]}).slice(0,n||10)}
+function topn(rows,keyf,n){var m={};rows.forEach(function(r){var k=keyf(r);if(!k)return;m[k]=(m[k]||0)+1});return Object.entries(m).sort(function(a,b){return b[1]-a[1]}).slice(0,n||10)}
 function tbl(title,list,head){return '<h2>'+title+'</h2>'+(list.length?'<table>'+list.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td class="n">'+x[1]+'</td></tr>'}).join('')+'</table>':'<div class="sub">No data yet.</div>')}
 async function load(){
  var days=+document.getElementById('range').value,msg=document.getElementById('msg'),out=document.getElementById('out');
@@ -46,10 +46,10 @@ async function load(){
  var mob=views.filter(function(x){return x.device==='mobile'}).length;
  out.innerHTML='<div class="cards"><div class="card"><b>'+views.length+'</b>page views</div><div class="card"><b>'+Object.keys(vis).length+'</b>unique visitors</div><div class="card"><b>'+vt.length+'</b>views today</div><div class="card"><b>'+clicks.length+'</b>clicks</div><div class="card"><b>'+(views.length?Math.round(mob/views.length*100):0)+'%</b>on mobile</div></div>'
  +'<h2>Views per day</h2><div class="bar">'+bars+'</div>'
- +tbl('Top pages',top(views,function(x){return x.path}))
- +tbl('Top clicked links and buttons',top(clicks,function(x){return (x.label||x.href||'(no label)')+(x.href&&x.label?'  ->  '+x.href:'')}))
- +tbl('Clicks by section',top(clicks,function(x){return x.section?x.section+' ('+x.path+')':null}))
- +tbl('Where visitors came from',top(views,function(x){return x.referrer}))
+ +tbl('Top pages',topn(views,function(x){return x.path}))
+ +tbl('Top clicked links and buttons',topn(clicks,function(x){return (x.label||x.href||'(no label)')+(x.href&&x.label?'  ->  '+x.href:'')}))
+ +tbl('Clicks by section',topn(clicks,function(x){return x.section?x.section+' ('+x.path+')':null}))
+ +tbl('Where visitors came from',topn(views,function(x){return x.referrer}))
  +'<h2>Latest activity</h2><table>'+rows.slice(0,25).map(function(x){return '<tr><td>'+new Date(x.created_at).toLocaleString()+'</td><td>'+x.type+'</td><td>'+esc(x.path)+(x.type==='click'?' : '+esc(x.label||x.href):'')+'</td></tr>'}).join('')+'</table>';
 }
 document.getElementById('range').onchange=load;load();
