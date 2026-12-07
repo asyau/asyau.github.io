@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Analytics</title>
+<style>
+body{font-family:Georgia,serif;background:#faf7f0;color:#1a1a1a;margin:0;padding:24px;max-width:960px;margin:0 auto}
+h1{font-weight:500;margin:0 0 4px}h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #1a1a1a;padding-bottom:6px;margin-top:32px}
+.sub{color:#666;font-size:14px}.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.card{border:1px solid #1a1a1a;padding:12px 16px;min-width:130px}.card b{font-size:28px;display:block;color:#d9531e}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #ddd;vertical-align:top;word-break:break-word}td.n{text-align:right;width:60px;font-variant-numeric:tabular-nums}
+.bar{height:60px;display:flex;align-items:flex-end;gap:2px;margin-top:12px}.bar div{background:#d9531e;flex:1;min-width:2px}
+select,button,a.b{font:inherit;padding:4px 8px;border:1px solid #1a1a1a;background:#fff;cursor:pointer;color:#1a1a1a;text-decoration:none}
+#msg{margin-top:20px}
+</style></head><body>
+<h1>Site analytics</h1><div class="sub">Visits and clicks on asyau.github.io. Your own visits are not counted on this browser.
+ <select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="365">Last year</option></select>
+ <a class="b" href="/admin">Back to admin</a></div>
+<div id="msg"></div><div id="out"></div>
+<script>
+var REF='jjaqeyadhfzduezbcabv',BASE='https://'+REF+'.supabase.co',K='sb_publishable_190aw-g7L5d7rJ-WrFEe8w_cef2M4of';
+try{localStorage.setItem('an_off','1');}catch(e){}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function token(){try{var raw=localStorage.getItem('sb-'+REF+'-auth-token');if(!raw)return null;var s=JSON.parse(raw);
+ if(s&&s.access_token&&(!s.expires_at||s.expires_at*1000>Date.now()))return s.access_token;
+ if(s&&s.refresh_token)return {refresh:s.refresh_token};}catch(e){}return null}
+async function getTok(){var t=token();if(typeof t==='string')return t;
+ if(t&&t.refresh){var r=await fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:t.refresh})});
+ if(r.ok){var j=await r.json();try{localStorage.setItem('sb-'+REF+'-auth-token',JSON.stringify(j));}catch(e){}return j.access_token}}return null}
+function top(rows,keyf,n){var m={};rows.forEach(function(r){var k=keyf(r);if(!k)return;m[k]=(m[k]||0)+1});return Object.entries(m).sort(function(a,b){return b[1]-a[1]}).slice(0,n||10)}
+function tbl(title,list,head){return '<h2>'+title+'</h2>'+(list.length?'<table>'+list.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td class="n">'+x[1]+'</td></tr>'}).join('')+'</table>':'<div class="sub">No data yet.</div>')}
+async function load(){
+ var days=+document.getElementById('range').value,msg=document.getElementById('msg'),out=document.getElementById('out');
+ var tk=await getTok();
+ if(!tk){msg.innerHTML='You are not signed in. <a class="b" href="/admin/login">Sign in</a> with your email link, then open <b>/admin/analytics</b> again.';out.innerHTML='';return}
+ msg.textContent='Loading...';
+ var since=new Date(Date.now()-days*864e5).toISOString(),rows=[],from=0;
+ while(from<20000){var r=await fetch(BASE+'/rest/v1/analytics_events?select=created_at,type,path,label,href,section,referrer,visitor,device&created_at=gte.'+since+'&order=created_at.desc',{headers:{apikey:K,Authorization:'Bearer '+tk,Range:from+'-'+(from+999)}});
+  if(r.status===401||r.status===403){msg.innerHTML='Session expired. <a class="b" href="/admin/login">Sign in again</a>.';return}
+  if(!r.ok){msg.textContent='Could not load data ('+r.status+').';return}
+  var part=await r.json();rows=rows.concat(part);if(part.length<1000)break;from+=1000}
+ msg.textContent='';
+ var views=rows.filter(function(x){return x.type==='view'}),clicks=rows.filter(function(x){return x.type==='click'});
+ var vis={};views.forEach(function(x){vis[x.visitor]=1});var today=new Date().toDateString();
+ var vt=views.filter(function(x){return new Date(x.created_at).toDateString()===today});
+ var perDay={};views.forEach(function(x){var d=x.created_at.slice(0,10);perDay[d]=(perDay[d]||0)+1});
+ var ds=[];for(var i=days-1;i>=0&&i<60;i--){ds.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10))}
+ var mx=Math.max.apply(null,ds.map(function(d){return perDay[d]||0}).concat([1]));
+ var bars=ds.map(function(d){return '<div title="'+d+': '+(perDay[d]||0)+'" style="height:'+Math.max(2,(perDay[d]||0)/mx*100)+'%"></div>'}).join('');
+ var mob=views.filter(function(x){return x.device==='mobile'}).length;
+ out.innerHTML='<div class="cards"><div class="card"><b>'+views.length+'</b>page views</div><div class="card"><b>'+Object.keys(vis).length+'</b>unique visitors</div><div class="card"><b>'+vt.length+'</b>views today</div><div class="card"><b>'+clicks.length+'</b>clicks</div><div class="card"><b>'+(views.length?Math.round(mob/views.length*100):0)+'%</b>on mobile</div></div>'
+ +'<h2>Views per day</h2><div class="bar">'+bars+'</div>'
+ +tbl('Top pages',top(views,function(x){return x.path}))
+ +tbl('Top clicked links and buttons',top(clicks,function(x){return (x.label||x.href||'(no label)')+(x.href&&x.label?'  ->  '+x.href:'')}))
+ +tbl('Clicks by section',top(clicks,function(x){return x.section?x.section+' ('+x.path+')':null}))
+ +tbl('Where visitors came from',top(views,function(x){return x.referrer}))
+ +'<h2>Latest activity</h2><table>'+rows.slice(0,25).map(function(x){return '<tr><td>'+new Date(x.created_at).toLocaleString()+'</td><td>'+x.type+'</td><td>'+esc(x.path)+(x.type==='click'?' : '+esc(x.label||x.href):'')+'</td></tr>'}).join('')+'</table>';
+}
+document.getElementById('range').onchange=load;load();
+</script></body></html>
