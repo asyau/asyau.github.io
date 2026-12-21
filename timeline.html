@@ -178,9 +178,9 @@ html,body{margin:0;padding:0}
   height:100dvh;height:100vh;overflow:hidden;background:var(--paper);font-family:'Inter',ui-sans-serif,system-ui,sans-serif}
 .tl-stage{position:fixed;inset:0}
 .tl-app .tl-frame{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;background:transparent;--labelw:132px}
-.tl-app .tl-axisrow{position:absolute;top:0;left:0;right:0;height:34px;z-index:9;border-bottom:1px solid var(--line);border-radius:0;background:rgba(251,250,249,.95);backdrop-filter:blur(8px)}
+.tl-app .tl-axisrow{position:absolute;top:0;left:0;right:0;height:40px;z-index:9;border-bottom:1px solid var(--line);border-radius:0;background:rgba(251,250,249,.95);backdrop-filter:blur(8px)}
 .tl-app .tl-axisrow .tl-corner{font-size:9px;padding:0 8px 6px}
-.tl-app .tl-body{position:absolute;top:34px;left:0;right:0;bottom:0;border-radius:0;overflow:hidden}
+.tl-app .tl-body{position:absolute;top:40px;left:0;right:0;bottom:0;border-radius:0;overflow:hidden}
 .tl-app .tl-labels{will-change:transform}
 .tl-app .tl-canvas{height:100%;overflow:hidden;cursor:grab}
 .tl-app .tl-canvas svg{will-change:transform}
@@ -255,6 +255,9 @@ html,body{margin:0;padding:0}
 
 .tl-world{position:absolute;top:0;left:0;width:100%;will-change:transform}
 .tl-app .tl-canvas svg{transform:none!important}
+
+body.card-open .tl-readout,body.card-open .tl-hint{display:none}
+@media (max-width:760px){ .tl-app .tl-detail{bottom:104px;max-height:56vh} }
 
 </style>
 </head>
@@ -863,6 +866,7 @@ html,body{margin:0;padding:0}
     var src = document.getElementById('d-src');
     src.href = e.link || ('https://en.wikipedia.org/wiki/' + e.wiki);
     detail.setAttribute('data-open', 'true');
+    document.body.classList.add('card-open');
     if (center) centerOn(e.start, endOf(e));
     placeCard();
     document.querySelectorAll('.tl-bar').forEach(function (n) {
@@ -909,6 +913,7 @@ html,body{margin:0;padding:0}
     document.getElementById('d-phases').style.display = 'none';
     document.getElementById('d-src').href = 'https://en.wikipedia.org/wiki/' + m.wiki;
     detail.setAttribute('data-open', 'true');
+    document.body.classList.add('card-open');
     placeCard();
     document.querySelectorAll('.tl-bar').forEach(function (n) {
       n.setAttribute('data-sel', n.getAttribute('data-id') === selected ? 'true' : 'false');
@@ -1068,6 +1073,7 @@ html,body{margin:0;padding:0}
   var hoverTimer = null, hoverId = null, pinned = false;
   function closeDetail() {
     detail.setAttribute('data-open', 'false');
+    document.body.classList.remove('card-open');
     selected = null;
     document.querySelectorAll('.tl-bar').forEach(function (n) { n.setAttribute('data-sel', 'false'); });
     paint();
@@ -1164,6 +1170,7 @@ html,body{margin:0;padding:0}
   });
   document.getElementById('tl-detail-close').addEventListener('click', function () {
     pinned = false;
+    document.body.classList.remove('card-open');
     detail.setAttribute('data-open', 'false');
     selected = null;
     document.querySelectorAll('.tl-bar').forEach(function (n) { n.setAttribute('data-sel', 'false'); });
