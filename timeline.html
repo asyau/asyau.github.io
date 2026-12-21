@@ -259,6 +259,14 @@ html,body{margin:0;padding:0}
 body.card-open .tl-readout,body.card-open .tl-hint{display:none}
 @media (max-width:760px){ .tl-app .tl-detail{bottom:104px;max-height:56vh} }
 
+.tl-app .tl-zoom{gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.tl-app .tl-zoom .tl-btn{border:0;background:none;font-size:15px;font-weight:500;min-width:34px;height:30px;color:var(--ink)}
+.tl-app .tl-zoom .tl-btn:hover{background:#f4efe6;border-radius:999px}
+.tl-app .tl-zoom .tl-btn#tl-fit{font-size:9.5px;letter-spacing:.06em;font-family:'IBM Plex Mono',monospace;color:var(--muted);padding:0 8px}
+.tl-span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.04em;color:var(--muted);padding:0 8px;white-space:nowrap}
+.tl-bar-label[data-out="true"]{fill:#5f5a54;font-size:9.5px;font-weight:500}
+@media (max-width:760px){ .tl-span{display:none} }
+
 </style>
 </head>
 <body class="tl-app">
@@ -303,9 +311,10 @@ body.card-open .tl-readout,body.card-open .tl-hint{display:none}
     <div class="tl-results" id="tl-results" role="listbox" data-open="false"></div>
   </div>
   <div class="tl-zoom">
-    <button type="button" class="tl-btn" id="tl-zoom-out" aria-label="Zoom out">&minus;</button>
-    <button type="button" class="tl-btn" id="tl-zoom-in" aria-label="Zoom in">+</button>
-    <button type="button" class="tl-btn" id="tl-fit">Fit</button>
+    <button type="button" class="tl-btn" id="tl-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+    <span class="tl-span" id="tl-span">3500 BCE &ndash; 2026</span>
+    <button type="button" class="tl-btn" id="tl-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+    <button type="button" class="tl-btn" id="tl-fit" title="Fit the whole timeline">Fit</button>
   </div>
   <button type="button" class="tl-btn" id="tl-regions-btn" aria-expanded="false" aria-controls="tl-regions-pop">Regions</button>
   <button type="button" class="tl-btn" id="tl-about-btn" aria-expanded="false" aria-controls="tl-about" aria-label="About the data">i</button>
@@ -560,6 +569,8 @@ body.card-open .tl-readout,body.card-open .tl-hint{display:none}
   function paint() {
     var W = canvas.clientWidth;
     if (!W) return;
+    var spanEl = document.getElementById('tl-span');
+    if (spanEl) spanEl.textContent = fmtYear(view.a) + ' \u2013 ' + fmtYear(view.b);
     var span = view.b - view.a;
     var k = W / span;
     function X(y) { return (y - view.a) * k; }
@@ -616,6 +627,7 @@ body.card-open .tl-readout,body.card-open .tl-hint{display:none}
       if (l._bg) { l._bg.setAttribute('width', W); l._bg.setAttribute('height', laneH); }
       if (l._note) l._note.style.display = visCount ? 'none' : '';
       if (l._rule) { l._rule.setAttribute('y1', laneH - 0.5); l._rule.setAttribute('y2', laneH - 0.5); }
+      var labelEnds = {};
       l.items.forEach(function (it) {
         var bg = it._g;
         var x0 = X(it.start), x1 = X(endOf(it));
@@ -629,14 +641,40 @@ body.card-open .tl-readout,body.card-open .tl-hint{display:none}
         f.setAttribute('x', x0);
         f.setAttribute('width', w);
         f.setAttribute('y', rowY);
-        var est = it.name.length * 5.15 + 14;
+        var est = it.name.length * 5.15 + 10;
         var lab = bg._label;
         var visW = Math.min(x1, W) - Math.max(x0, 0);
+        var row = it._row;
+        var lastEnd = labelEnds[row] || -1e9;
         if (visW > est) {
+          /* name inside the bar */
           lab.style.display = '';
+          lab.setAttribute('data-out', 'false');
+          lab.setAttribute('text-anchor', 'start');
           lab.setAttribute('x', Math.max(x0 + 7, 5));
           lab.setAttribute('y', rowY + 8);
-        } else { lab.style.display = 'none'; }
+          labelEnds[row] = Math.max(x0, 0) + est;
+        } else {
+          /* bar too short for its name: set it beside the bar, right first, then left */
+          var outX = Math.max(x1, x0) + 6;
+          if (outX < 4) outX = 4;
+          var leftX = Math.max(x0, 0) - 6;
+          if (outX > lastEnd + 3 && outX + est < W - 2) {
+            lab.style.display = '';
+            lab.setAttribute('data-out', 'true');
+            lab.setAttribute('text-anchor', 'start');
+            lab.setAttribute('x', outX);
+            lab.setAttribute('y', rowY + 8);
+            labelEnds[row] = outX + est;
+          } else if (leftX - est > 4 && leftX - est > lastEnd + 3) {
+            lab.style.display = '';
+            lab.setAttribute('data-out', 'true');
+            lab.setAttribute('text-anchor', 'end');
+            lab.setAttribute('x', leftX);
+            lab.setAttribute('y', rowY + 8);
+            labelEnds[row] = leftX;
+          } else { lab.style.display = 'none'; }
+        }
         if (bg._ph) bg._ph.forEach(function (p) {
           p.ln.setAttribute('x1', X(p.y));
           p.ln.setAttribute('x2', X(p.y));
