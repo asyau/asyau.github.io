@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Timeline of human civilizations | Asya Ünal</title>
+<meta name="description" content="An interactive timeline of human civilizations: ten world regions on one shared time axis, from 3500 BCE to today."/>
+<meta name="author" content="Asya Ünal"/>
+<meta name="robots" content="index, follow"/>
+<link rel="icon" href="/favicon.ico" sizes="256x256" type="image/x-icon"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fbfaf9;color:#474645;font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.75;display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.site-header{background:#fbfaf9;border-bottom:1px solid #e7dfd0}
+.site-container{width:100%;max-width:848px;padding-inline:20px;margin-inline:auto}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px}
+.site-name{font-family:'Newsreader',Georgia,'Times New Roman',serif;font-weight:500;font-size:21px;letter-spacing:-0.015em;color:#343433;white-space:nowrap}
+.main-nav{display:flex;flex-wrap:wrap;gap:24px;font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;align-items:center}
+.main-nav a{color:#8a8378;border-bottom:1px solid transparent;padding:5px 0}
+.main-nav a:hover,.site-name:hover{color:#e13a00}
+.main-nav a[aria-current="page"]{color:#e13a00;border-color:#e13a00}
+main{flex:1}
+.page-shell{width:100%;max-width:848px;padding-inline:20px;padding-top:40px;padding-bottom:64px;margin-inline:auto}
+.page-shell.tl-wide{max-width:1240px}
+.site-footer{background:#f6f4ef;border-top:1px solid #e7dfd0;color:#8a8378;margin-top:auto}
+.footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-top:22px;padding-bottom:22px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase}
+.footer-inner nav{display:flex;flex-wrap:wrap;gap:18px}
+.footer-inner a{color:#6b655c}
+.footer-inner a:hover{color:#e13a00;text-decoration:none}
+@media(max-width:640px){
+  .site-container,.page-shell{padding-inline:16px}
+  .header-inner{flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding-top:17px;padding-bottom:13px}
+  .main-nav{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;gap:3px 12px;width:100%;font-size:13px}
+  .page-shell{padding-top:30px;padding-bottom:48px}
+}
+/* ---- page frame (mirrors the site's notebook style) ---- */
+.tl-page{--ink:#343433;--body:#474645;--muted:#7e7e7d;--line:#e7dfd0;--accent:#e13a00;--paper:#fbfaf9;--card:#fff}
+.tl-page h1{font-family:'Newsreader',Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-0.025em;line-height:1.08;font-size:clamp(2.2rem,5vw,3.3rem);color:var(--ink)}
+.tl-lede{font-size:1.02rem;line-height:1.7;color:var(--body);max-width:62ch;margin-top:14px}
+.tl-lede a{color:var(--accent)}
+.tl-meta{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:16px;display:flex;gap:14px;flex-wrap:wrap}
+.tl-meta span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---- controls ---- */
+.tl-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 14px}
+.tl-search{position:relative;flex:1 1 240px;min-width:180px}
+.tl-search input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px 10px 32px;font:inherit;font-size:14px;color:var(--body)}
+.tl-search input:focus{outline:2px solid rgba(225,58,0,.35);outline-offset:1px;border-color:var(--accent)}
+.tl-search svg{position:absolute;left:10px;top:11px;width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.7}
+.tl-results{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(52,52,51,.12);z-index:30;max-height:290px;overflow:auto;display:none}
+.tl-results[data-open="true"]{display:block}
+.tl-results button{display:flex;width:100%;gap:10px;align-items:baseline;justify-content:space-between;text-align:left;background:none;border:0;border-bottom:1px solid #f2eee6;padding:9px 12px;font:inherit;font-size:13px;color:var(--body);cursor:pointer}
+.tl-results button:last-child{border-bottom:0}
+.tl-results button:hover,.tl-results button:focus{background:#faf7f1;outline:none}
+.tl-results .r-region{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tl-results .r-empty{padding:11px 12px;font-size:13px;color:var(--muted)}
+.tl-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--body);cursor:pointer;line-height:1;min-width:34px}
+.tl-btn:hover{border-color:#d6cbb8;color:var(--accent)}
+.tl-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl-zoom{display:flex;gap:6px}
+.tl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tl-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--body);cursor:pointer}
+.tl-chip .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tl-chip[aria-pressed="false"]{opacity:.42;background:#f7f4ee}
+.tl-chip:focus-visible,.tl-btn:focus-visible{outline:2px solid rgba(225,58,0,.5);outline-offset:2px}
+
+/* ---- chart frame: breaks out of the text column ---- */
+.tl-figure{margin-top:6px}
+.tl-frame{--labelw:150px;position:relative;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 1px 0 rgba(52,52,51,.03)}
+@media(max-width:720px){.tl-frame{--labelw:96px}}
+.tl-axisrow{position:sticky;top:0;z-index:8;background:var(--paper);border-bottom:1px solid var(--line);border-radius:13px 13px 0 0;display:grid;grid-template-columns:var(--labelw) 1fr;align-items:stretch}
+.tl-axisrow .tl-corner{display:flex;align-items:flex-end;padding:0 10px 7px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line)}
+.tl-axisbox{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:ew-resize;touch-action:pan-y}
+.tl-axisbox svg{display:block;width:100%}
+.tl-body{display:grid;grid-template-columns:var(--labelw) 1fr;border-radius:0 0 13px 13px;overflow:hidden}
+.tl-labels{border-right:1px solid var(--line);background:#fdfcfa}
+.tl-lane-label{display:flex;align-items:flex-start;gap:7px;padding:7px 10px;box-sizing:border-box;border-bottom:1px solid #f3efe7}
+.tl-lane-label:last-child{border-bottom:0}
+.tl-lane-label .dot{width:9px;height:9px;border-radius:2px;margin-top:3px;flex:none}
+.tl-lane-label .nm{font-family:'IBM Plex Mono',monospace;font-size:9.5px;line-height:1.35;letter-spacing:.03em;text-transform:uppercase;color:#5f5a54;min-width:0;word-break:normal;overflow:hidden}
+.tl-lane-label .short{display:none}
+.tl-lane-label .ct{display:block;font-size:9px;letter-spacing:.02em;color:#a49c90;text-transform:none;margin-top:2px}
+.tl-canvas{position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tl-canvas[data-dragging="true"]{cursor:grabbing}
+.tl-canvas svg{display:block}
+.tl-hint{display:none}
+
+/* ---- svg pieces ---- */
+.tl-bar{cursor:pointer}
+.tl-bar:hover .tl-bar-fill{filter:brightness(.92)}
+.tl-bar[data-sel="true"] .tl-bar-fill{stroke:#121212;stroke-width:2;stroke-dasharray:none}
+.tl-bar-label{font-family:'Inter',system-ui,sans-serif;font-size:10px;fill:#fff;pointer-events:none;dominant-baseline:middle}
+.tl-bar-label[data-out="true"]{fill:#5f5a54}
+.tl-phase{stroke:rgba(255,255,255,.65);stroke-width:1}
+.tl-lane-rule{stroke:#f3efe7;stroke-width:1}
+.tl-cursor{stroke:var(--accent);stroke-width:1.5;pointer-events:none}
+.tl-cursor-hit{stroke:transparent;stroke-width:22;cursor:ew-resize}
+.tl-ms{fill:#8a8378}
+.tl-ms-label{font-family:'IBM Plex Mono',monospace;font-size:8.5px;fill:#8a8378;letter-spacing:.03em}
+.tl-empty-note{font-family:'IBM Plex Mono',monospace;font-size:9px;fill:#c2b9ab;letter-spacing:.05em;text-transform:uppercase}
+.tl-tick{font-family:'IBM Plex Mono',monospace;font-size:9.5px;fill:#8a8378}
+.tl-era{font-family:'IBM Plex Mono',monospace;font-size:8.5px;fill:#a49c90;letter-spacing:.09em;text-transform:uppercase}
+.tl-today{stroke:#c9bda8;stroke-width:1;stroke-dasharray:2 3}
+
+/* ---- tooltip ---- */
+.tl-tip{position:absolute;z-index:20;pointer-events:none;background:#343433;color:#fdfcf9;border-radius:8px;padding:7px 9px;font-size:11.5px;line-height:1.35;max-width:240px;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;transform:translateY(2px);transition:opacity .1s}
+.tl-tip[data-on="true"]{opacity:1}
+.tl-tip b{font-weight:600}
+.tl-tip span{display:block;color:#d8cfc2;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.04em;margin-top:2px}
+
+/* ---- detail card ---- */
+.tl-detail{position:absolute;z-index:14;width:min(340px,calc(100% - 24px));border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;display:none;box-shadow:0 18px 44px rgba(52,52,51,.18);max-height:min(72vh,520px);overflow:auto}
+.tl-detail[data-open="true"]{display:block}
+.tl-detail .tl-kicker{margin-bottom:4px}
+.tl-detail-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tl-detail h3{font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:1.45rem;line-height:1.2;color:var(--ink);margin:0}
+.tl-detail .x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:2px 4px}
+.tl-detail .x:hover{color:var(--accent)}
+.tl-kicker{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.tl-kicker .dot{width:8px;height:8px;border-radius:2px}
+.tl-dates{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink);margin-top:6px}
+.tl-detail p{font-size:13.5px;line-height:1.65;color:var(--body);margin:10px 0 0;max-width:70ch}
+.tl-phases{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.tl-phases li{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.03em;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:#5f5a54}
+.tl-detail .src{display:inline-block;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(225,58,0,.35)}
+.tl-flag{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:#6b655c;background:#faf7f1}
+.tl-flag[data-c="approx"]{color:#8a6a2a;background:#fdf6e7;border-color:#f0e0bf}
+.tl-flag[data-c="disputed"]{color:#9c3a2a;background:#fbeee9;border-color:#f0d3c8}
+
+/* ---- year readout ---- */
+.tl-readout{margin-top:22px}
+.tl-readout h2{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.tl-readout .yr{font-family:'Newsreader',Georgia,serif;font-size:1.6rem;color:var(--ink);line-height:1.2}
+.tl-readout .yr small{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--muted);margin-left:8px;text-transform:uppercase}
+.tl-ryears{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.tl-ryears input[type=range]{flex:1 1 200px;accent-color:var(--accent);min-width:140px}
+.tl-alive{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.tl-group{display:flex;gap:9px;align-items:flex-start}
+.tl-group .dot{width:9px;height:9px;border-radius:2px;margin-top:5px;flex:none}
+.tl-group .gname{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);width:120px;flex:none;padding-top:3px}
+.tl-group .items{display:flex;flex-wrap:wrap;gap:5px}
+.tl-alive button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;color:var(--body);cursor:pointer}
+.tl-alive button:hover{border-color:var(--accent);color:var(--accent)}
+.tl-empty{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* ---- notes ---- */
+.tl-notes{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;font-size:12.5px;line-height:1.65;color:#6b655c;max-width:70ch}
+.tl-notes h2{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.tl-notes p{margin:0 0 9px}
+.tl-notes a{color:var(--accent)}
+.tl-caption{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#a49c90;margin-top:10px;line-height:1.7}
+.tl-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.tl-legend i{display:inline-block;width:22px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:720px){
+  .tl-frame{border-radius:12px}
+  .tl-lane-label{padding:7px 7px}
+  .tl-lane-label .full{display:none}
+  .tl-lane-label .short{display:inline}
+  .tl-lane-label .nm{font-size:8.5px;letter-spacing:0}
+  .tl-group .gname{width:88px;font-size:9px}
+  .tl-detail{position:fixed;left:10px;right:10px;bottom:10px;width:auto;max-height:54vh;padding:14px 16px;z-index:60}
+}
+
+</style>
+</head>
+<body>
+<header class="site-header"><div class="site-container header-inner"><a class="site-name" href="/">Asya Ünal</a><nav aria-label="Main navigation" class="main-nav"><a href="/">About</a><a href="/research">Research</a><a href="/publications">Publications</a><a href="/projects">Projects</a><a href="/art">Art</a><a aria-current="page" href="/timeline">Timeline</a><a href="/leadership">Leadership</a></nav></div></header>
+<main id="main-content">
+<div class="page-shell academic-page tl-page tl-wide" data-timeline>
+
+  <header>
+    <h1>A timeline of human civilizations</h1>
+    <p class="tl-lede">Ten regions on one shared time axis, from 3500 BCE to today. Each civilization, state or culture is a bar in its region's lane. Zoom in to read the names, click a bar for its dates and phases, search for anything, or drag the year cursor to see what existed at a given moment.</p>
+    <p class="tl-meta"><span id="tl-meta-count">175 entries</span><span>35 milestones</span><span>10 regions</span><span>3500 BCE &ndash; 2026</span></p>
+  </header>
+
+  <div class="tl-toolbar">
+    <div class="tl-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="tl-search" type="search" autocomplete="off" placeholder="Search a civilization, state or region&hellip;" aria-label="Search the timeline" aria-controls="tl-results"/>
+      <div class="tl-results" id="tl-results" role="listbox" data-open="false"></div>
+    </div>
+    <div class="tl-zoom">
+      <button type="button" class="tl-btn" id="tl-zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" class="tl-btn" id="tl-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="tl-btn" id="tl-fit">Fit all</button>
+    </div>
+  </div>
+
+  <div class="tl-chips" id="tl-chips" aria-label="Show or hide regions"></div>
+
+  <div class="tl-figure">
+    <div class="tl-frame">
+      <div class="tl-axisrow">
+        <div class="tl-corner">Year</div>
+        <div class="tl-axisbox"><svg id="tl-axis" role="img" aria-label="Time axis with period bands. Click or drag to move the year cursor."></svg></div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-labels" id="tl-labels" aria-hidden="true"></div>
+        <div class="tl-canvas" id="tl-canvas">
+          <svg id="tl-canvas-svg" role="img" aria-label="Timeline chart: one lane per world region, one bar per civilization."></svg>
+          <div class="tl-tip" id="tl-tip" data-on="false" aria-hidden="true"></div>
+        </div>
+      </div>
+      <section class="tl-detail" id="tl-detail" aria-live="polite">
+        <div class="tl-detail-top">
+          <div>
+            <div class="tl-kicker" id="d-kicker"></div>
+            <h3 id="d-name"></h3>
+            <div class="tl-dates" id="d-dates"></div>
+          </div>
+          <button type="button" class="x" id="tl-detail-close" aria-label="Close details">&times;</button>
+        </div>
+        <div style="margin-top:6px"><span class="tl-flag" id="d-flag"></span></div>
+        <p id="d-note"></p>
+        <ul class="tl-phases" id="d-phases"></ul>
+        <a class="src" id="d-src" href="#" target="_blank" rel="noopener">Reference article &#8599;</a>
+      </section>
+    </div>
+  </div>
+
+  <p class="tl-caption">Drag to pan &middot; pinch or &#8984;/ctrl + scroll to zoom &middot; click a bar for dates and phases &middot; click the axis to move the year cursor</p>
+
+
+  <section class="tl-readout">
+    <h2>What existed in</h2>
+    <div class="yr"><span id="tl-year-label">500 BCE</span><small id="tl-year-count"></small></div>
+    <div class="tl-ryears">
+      <input type="range" id="tl-year" min="-3560" max="2030" step="1" value="-500" aria-label="Year"/>
+    </div>
+    <div class="tl-alive" id="tl-alive"></div>
+  </section>
+
+  <section class="tl-notes">
+    <h2>About the data</h2>
+    <p>A first version: <strong>175 civilizations, states, empires and cultures</strong> plus <strong>35 milestones</strong>, each linked to a reference article. Every date was checked against the linked article in December 2026; where sources disagree, the entry says so instead of picking a number quietly.</p>
+    <p>Most pre-modern dates are approximate, and some are argued over. A bar with a <em>dashed</em> edge has approximate dates; a <em>dotted</em> edge marks dating historians dispute. The card above each readout gives the exact wording.</p>
+    <p>The idea and the layout come from Alex Manolache's hand-drawn wall chart <em>A History of Human Civilization</em>, which he posted on Threads in December 2026. The entries here were rebuilt as data and checked against sources rather than traced from the drawing.</p>
+    <p>Period bands (Bronze Age, Iron Age, Classical Antiquity, and so on) follow the conventional Old World sequence. They do not match periodization in the Americas, Oceania or much of Africa, so read them as a rough grid, not a claim that everyone entered the Bronze Age at once.</p>
+    <p>Two bars start before the left edge (Aboriginal Australia, J&#333;mon Japan) and are cut at 3500 BCE. Still to come: the chart's thematic layers beyond the milestone strip (figures, texts, religions, conflicts), and finer sub-period detail inside the larger empires.</p>
+    <div class="tl-legend">
+      <span><i style="background:#6b7f3a"></i>Conventional dates</span>
+      <span><i style="background:#6b7f3a;outline:1px dashed #6b7f3a;outline-offset:1px"></i>Approximate</span>
+      <span><i style="background:#6b7f3a;outline:1px dotted #5f5a54;outline-offset:1px"></i>Disputed</span>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer class="site-footer"><div class="site-container footer-inner"><p>&copy; 2026 Asya Ünal</p><nav aria-label="More links"><a href="/blog">Writing</a><a href="/art">Art</a><a href="/leadership">Leadership</a><a href="mailto:asya.unal@ug.bilkent.edu.tr">Contact</a></nav></div></footer>
+<script type="application/json" id="tl-data">{"regions":[{"id":"africa","name":"Africa","color":"#b4532a","short":"Africa"},{"id":"europe","name":"Europe","color":"#2f6f8f","short":"Europe"},{"id":"mena","name":"Mediterranean / Near East","color":"#6b7f3a","short":"Near East"},{"id":"csa","name":"Central / South Asia","color":"#c08a1e","short":"C/S Asia"},{"id":"eastasia","name":"East Asia","color":"#9b3f5e","short":"East Asia"},{"id":"seasia","name":"Southeast Asia","color":"#2f8b76","short":"SE Asia"},{"id":"oceania","name":"Oceania","color":"#4a7fa8","short":"Oceania"},{"id":"namerica","name":"North America","color":"#6a5a8f","short":"N. America"},{"id":"mesoamerica","name":"Mesoamerica","color":"#b8432f","short":"Mesoamer."},{"id":"samerica","name":"South America","color":"#7d6a3f","short":"S. America"}],"entities":[{"id":"egypt","name":"Ancient Egypt","region":"africa","start":-3100,"end":-30,"certainty":"standard","wiki":"Ancient_Egypt","note":"Unification under the First Dynasty to the death of Cleopatra VII. Dates for the earliest dynasties vary by up to a century between chronologies.","phases":[["Early Dynastic",-3100,-2686],["Old Kingdom",-2686,-2181],["Middle Kingdom",-2055,-1650],["New Kingdom",-1550,-1069],["Late Period",-664,-332],["Ptolemaic",-305,-30]]},{"id":"kerma","name":"Kingdom of Kerma","region":"africa","start":-2500,"end":-1500,"certainty":"approx","wiki":"Kerma","note":"One of the earliest states in sub-Saharan Africa, in Nubia; absorbed into the New Kingdom of Egypt.","phases":[]},{"id":"carthage","name":"Ancient Carthage","region":"africa","start":-814,"end":-146,"certainty":"standard","wiki":"Ancient_Carthage","note":"Phoenician colony in modern Tunisia, destroyed by Rome in 146 BCE.","phases":[]},{"id":"kush","name":"Kingdom of Kush","region":"africa","start":-1070,"end":350,"certainty":"approx","wiki":"Kingdom_of_Kush","note":"Napatan and Meroitic phases; at times ruled Egypt as the 25th Dynasty.","phases":[["Napatan",-750,-590],["Meroitic",-590,350]]},{"id":"aksum","name":"Kingdom of Aksum","region":"africa","start":100,"end":940,"certainty":"approx","wiki":"Kingdom_of_Aksum","note":"Northern Ethiopia and Eritrea; adopted Christianity in the 4th century.","phases":[]},{"id":"ghana","name":"Ghana Empire (Wagadu)","region":"africa","start":700,"end":1200,"certainty":"disputed","wiki":"Ghana_Empire","note":"Its rise is contested: some accounts put the ruling dynasty in the 4th century, most now date the empire's expansion to the 8th-9th century.","phases":[]},{"id":"almoravid","name":"Almoravid Empire","region":"africa","start":1040,"end":1147,"certainty":"approx","wiki":"Almoravid_dynasty","note":"Berber empire centred on Marrakesh; also ruled al-Andalus.","phases":[]},{"id":"almohad","name":"Almohad Caliphate","region":"africa","start":1121,"end":1269,"certainty":"approx","wiki":"Almohad_Caliphate","note":"Berber caliphate in North Africa and Iberia.","phases":[]},{"id":"zimbabwe","name":"Kingdom of Zimbabwe","region":"africa","start":1100,"end":1450,"certainty":"approx","wiki":"Kingdom_of_Zimbabwe","note":"Great Zimbabwe's stone city was its capital.","phases":[]},{"id":"benin","name":"Kingdom of Benin","region":"africa","start":1180,"end":1897,"certainty":"approx","wiki":"Kingdom_of_Benin","note":"In modern Nigeria; annexed by Britain in 1897.","phases":[]},{"id":"mali","name":"Mali Empire","region":"africa","start":1235,"end":1670,"certainty":"approx","wiki":"Mali_Empire","note":"Mansa Musa's pilgrimage in 1324 put its wealth on the Mediterranean map.","phases":[]},{"id":"ethiopia","name":"Ethiopian Empire","region":"africa","start":1270,"end":1974,"certainty":"standard","wiki":"Ethiopian_Empire","note":"Solomonic dynasty until Haile Selassie was deposed in 1974.","phases":[]},{"id":"ajuran","name":"Ajuran Sultanate","region":"africa","start":1300,"end":1700,"certainty":"disputed","wiki":"Ajuran_Sultanate","note":"Somali sultanate; dates and extent are debated.","phases":[]},{"id":"kongo","name":"Kingdom of Kongo","region":"africa","start":1390,"end":1857,"certainty":"approx","wiki":"Kingdom_of_Kongo","note":"Central African kingdom that traded and clashed with Portugal from 1483.","phases":[]},{"id":"mutapa","name":"Mutapa Empire","region":"africa","start":1430,"end":1760,"certainty":"approx","wiki":"Kingdom_of_Mutapa","note":"Successor to Great Zimbabwe in the Zambezi valley.","phases":[]},{"id":"songhai","name":"Songhai Empire","region":"africa","start":1464,"end":1591,"certainty":"standard","wiki":"Songhai_Empire","note":"Timbuktu's scholarly peak; fell to a Moroccan army at Tondibi in 1591.","phases":[]},{"id":"adal","name":"Adal Sultanate","region":"africa","start":1415,"end":1577,"certainty":"approx","wiki":"Adal_Sultanate","note":"Horn of Africa sultanate, long at war with Ethiopia.","phases":[]},{"id":"funj","name":"Funj Sultanate","region":"africa","start":1504,"end":1821,"certainty":"standard","wiki":"Funj_Sultanate","note":"Sennar, in modern Sudan.","phases":[]},{"id":"zulu","name":"Zulu Kingdom","region":"africa","start":1816,"end":1897,"certainty":"standard","wiki":"Zulu_Kingdom","note":"Shaka's kingdom; annexed into Natal in 1897.","phases":[]},{"id":"minoan","name":"Minoan civilization","region":"europe","start":-3100,"end":-1100,"certainty":"approx","wiki":"Minoan_civilization","note":"Bronze Age Crete; Linear A script is still undeciphered.","phases":[]},{"id":"mycenaean","name":"Mycenaean Greece","region":"europe","start":-1750,"end":-1050,"certainty":"approx","wiki":"Mycenaean_Greece","note":"First Greek-speaking palace culture; collapsed around 1200-1100 BCE.","phases":[]},{"id":"greek","name":"Greek city-states","region":"europe","start":-800,"end":-323,"certainty":"approx","wiki":"Ancient_Greece","note":"Archaic and Classical age of the polis, ending with Alexander's death.","phases":[["Archaic",-800,-480],["Classical",-480,-323]]},{"id":"macedon","name":"Kingdom of Macedon","region":"europe","start":-808,"end":-168,"certainty":"approx","wiki":"Macedonia_(ancient_kingdom)","note":"Philip II and Alexander's kingdom; annexed by Rome in 168 BCE.","phases":[]},{"id":"rome_republic","name":"Roman Republic","region":"europe","start":-509,"end":-27,"certainty":"standard","wiki":"Roman_Republic","note":"Founded after the kings were expelled; ended with Octavian.","phases":[]},{"id":"rome_empire","name":"Roman Empire","region":"europe","start":-27,"end":395,"certainty":"standard","wiki":"Roman_Empire","note":"The united empire; split permanently in 395. The western half fell in 476.","phases":[["Principate",-27,284],["Dominate",284,395]]},{"id":"byzantium","name":"Byzantine Empire","region":"europe","start":330,"end":1453,"certainty":"standard","wiki":"Byzantine_Empire","note":"Eastern Roman Empire until Constantinople fell in 1453.","phases":[]},{"id":"franks","name":"Frankish kingdom","region":"europe","start":481,"end":843,"certainty":"standard","wiki":"Francia","note":"Clovis to the Treaty of Verdun, which split the empire in three.","phases":[["Merovingian",481,751],["Carolingian",751,843]]},{"id":"venice","name":"Republic of Venice","region":"europe","start":697,"end":1797,"certainty":"approx","wiki":"Republic_of_Venice","note":"Maritime republic; ended by Napoleon in 1797.","phases":[]},{"id":"hre","name":"Holy Roman Empire","region":"europe","start":962,"end":1806,"certainty":"standard","wiki":"Holy_Roman_Empire","note":"Dissolved by Napoleon in 1806.","phases":[]},{"id":"england","name":"Kingdom of England","region":"europe","start":927,"end":1707,"certainty":"standard","wiki":"Kingdom_of_England","note":"Athelstan's unification to the Acts of Union with Scotland.","phases":[]},{"id":"france","name":"Kingdom of France","region":"europe","start":987,"end":1792,"certainty":"standard","wiki":"Kingdom_of_France","note":"Hugh Capet to the abolition of the monarchy.","phases":[]},{"id":"hungary","name":"Kingdom of Hungary","region":"europe","start":1000,"end":1526,"certainty":"standard","wiki":"Kingdom_of_Hungary","note":"Stephen I's coronation to the Ottoman victory at Mohacs.","phases":[]},{"id":"portugal","name":"Kingdom of Portugal","region":"europe","start":1139,"end":1910,"certainty":"standard","wiki":"Kingdom_of_Portugal","note":"One of Europe's longest-lasting kingdoms; republic in 1910.","phases":[]},{"id":"serbia","name":"Kingdom of Serbia (medieval)","region":"europe","start":1217,"end":1371,"certainty":"approx","wiki":"Serbian_Empire","note":"Raised to an empire under Stefan Dusan, then broke up after 1371.","phases":[]},{"id":"bulgaria2","name":"Second Bulgarian Empire","region":"europe","start":1185,"end":1396,"certainty":"standard","wiki":"Second_Bulgarian_Empire","note":"Fell to the Ottomans in 1396.","phases":[]},{"id":"muscovy","name":"Grand Duchy of Moscow","region":"europe","start":1283,"end":1547,"certainty":"standard","wiki":"Grand_Duchy_of_Moscow","note":"Grew from a Mongol tributary into the core of Russia.","phases":[]},{"id":"spain","name":"Spanish Empire","region":"europe","start":1492,"end":1898,"certainty":"standard","wiki":"Spanish_Empire","note":"From the fall of Granada to the loss of Cuba and the Philippines.","phases":[]},{"id":"russia","name":"Russian Empire","region":"europe","start":1547,"end":1917,"certainty":"standard","wiki":"Russian_Empire","note":"Tsardom from 1547, empire from 1721, ended by revolution in 1917.","phases":[]},{"id":"poland_lithuania","name":"Polish-Lithuanian Commonwealth","region":"europe","start":1569,"end":1795,"certainty":"standard","wiki":"Polish–Lithuanian_Commonwealth","note":"Partitioned out of existence by 1795.","phases":[]},{"id":"dutch","name":"Dutch Republic","region":"europe","start":1581,"end":1795,"certainty":"standard","wiki":"Dutch_Republic","note":"The United Provinces; a commercial power in the 17th century.","phases":[]},{"id":"sweden","name":"Swedish Empire","region":"europe","start":1611,"end":1721,"certainty":"standard","wiki":"Swedish_Empire","note":"Ended with the Great Northern War and the loss of the Baltic provinces.","phases":[]},{"id":"uk","name":"United Kingdom","region":"europe","start":1707,"end":null,"certainty":"standard","wiki":"United_Kingdom","note":"Great Britain from 1707, the United Kingdom of Great Britain and Ireland from 1801.","phases":[["Great Britain",1707,1801],["UK of GB and Ireland",1801,1922],["UK of GB and NI",1922,null]]},{"id":"france_nap","name":"First French Empire","region":"europe","start":1804,"end":1815,"certainty":"standard","wiki":"First_French_Empire","note":"Napoleon's empire.","phases":[]},{"id":"germany","name":"German Empire","region":"europe","start":1871,"end":1918,"certainty":"standard","wiki":"German_Empire","note":"Ended with the abdication of Wilhelm II.","phases":[]},{"id":"austria_hungary","name":"Austria-Hungary","region":"europe","start":1867,"end":1918,"certainty":"standard","wiki":"Austria-Hungary","note":"Dual monarchy dissolved at the end of the First World War.","phases":[]},{"id":"uruk","name":"Uruk period","region":"mena","start":-4000,"end":-3100,"certainty":"approx","wiki":"Uruk_period","note":"Sumerian city-states and the first writing; ends with the Early Dynastic period.","phases":[["Uruk IV-III",-3300,-3100]]},{"id":"sumer","name":"Sumerian city-states","region":"mena","start":-2900,"end":-2334,"certainty":"approx","wiki":"Sumer","note":"Early Dynastic Sumer: competing city-states such as Ur, Uruk and Lagash.","phases":[]},{"id":"akkad","name":"Akkadian Empire","region":"mena","start":-2334,"end":-2154,"certainty":"standard","wiki":"Akkadian_Empire","note":"Sargon of Akkad; often called the first empire.","phases":[]},{"id":"ur3","name":"Neo-Sumerian Empire","region":"mena","start":-2112,"end":-2004,"certainty":"standard","wiki":"Third_Dynasty_of_Ur","note":"Ur-Nammu's dynasty, ended by Elamite attack.","phases":[]},{"id":"babylon","name":"Old Babylonian Empire","region":"mena","start":-1894,"end":-1595,"certainty":"standard","wiki":"First_Babylonian_dynasty","note":"Hammurabi's dynasty, ended when the Hittites sacked Babylon (1595 or 1587 BCE depending on the chronology used).","phases":[]},{"id":"hittite","name":"Hittite Empire","region":"mena","start":-1650,"end":-1180,"certainty":"standard","wiki":"Hittites","note":"Anatolian empire; collapsed in the Late Bronze Age crisis.","phases":[]},{"id":"assyria","name":"Assyrian Empire","region":"mena","start":-1365,"end":-609,"certainty":"standard","wiki":"Neo-Assyrian_Empire","note":"Middle and Neo-Assyrian phases; Nineveh fell in 612 BCE.","phases":[["Middle Assyrian",-1365,-1076],["Neo-Assyrian",-911,-609]]},{"id":"phoenicia","name":"Phoenician city-states","region":"mena","start":-1200,"end":-539,"certainty":"approx","wiki":"Phoenicia","note":"Tyre, Sidon and Byblos; the alphabet and Mediterranean trade.","phases":[]},{"id":"israel","name":"Israel and Judah","region":"mena","start":-1050,"end":-586,"certainty":"approx","wiki":"Kingdom_of_Israel_(Samaria)","note":"United monarchy, then two kingdoms; Judah fell to Babylon in 586 BCE.","phases":[]},{"id":"persia","name":"Achaemenid Persian Empire","region":"mena","start":-550,"end":-330,"certainty":"standard","wiki":"Achaemenid_Empire","note":"Cyrus to Darius III.","phases":[]},{"id":"seleucid","name":"Seleucid Empire","region":"mena","start":-312,"end":-63,"certainty":"standard","wiki":"Seleucid_Empire","note":"Hellenistic successor state in Syria and Mesopotamia.","phases":[]},{"id":"parthia","name":"Parthian Empire","region":"mena","start":-247,"end":224,"certainty":"approx","wiki":"Parthian_Empire","note":"Arsacid dynasty; the Romans' eastern rival.","phases":[]},{"id":"sasanian","name":"Sasanian Empire","region":"mena","start":224,"end":651,"certainty":"standard","wiki":"Sasanian_Empire","note":"Fell to the Arab conquest.","phases":[]},{"id":"rashidun","name":"Rashidun Caliphate","region":"mena","start":632,"end":661,"certainty":"standard","wiki":"Rashidun_Caliphate","note":"The first four caliphs.","phases":[]},{"id":"umayyad","name":"Umayyad Caliphate","region":"mena","start":661,"end":750,"certainty":"standard","wiki":"Umayyad_Caliphate","note":"Capital at Damascus; overthrown by the Abbasids.","phases":[]},{"id":"abbasid","name":"Abbasid Caliphate","region":"mena","start":750,"end":1258,"certainty":"standard","wiki":"Abbasid_Caliphate","note":"Baghdad; ended by the Mongol sack in 1258.","phases":[]},{"id":"fatimid","name":"Fatimid Caliphate","region":"mena","start":909,"end":1171,"certainty":"standard","wiki":"Fatimid_Caliphate","note":"Ismaili caliphate centred on Cairo.","phases":[]},{"id":"seljuk","name":"Seljuk Empire","region":"mena","start":1037,"end":1194,"certainty":"standard","wiki":"Seljuk_Empire","note":"Turkic empire from Central Asia to Anatolia.","phases":[]},{"id":"rum","name":"Sultanate of Rum","region":"mena","start":1077,"end":1308,"certainty":"approx","wiki":"Sultanate_of_Rum","note":"Seljuk state in Anatolia; fragmented into beyliks.","phases":[]},{"id":"ayyubid","name":"Ayyubid Sultanate","region":"mena","start":1171,"end":1260,"certainty":"standard","wiki":"Ayyubid_dynasty","note":"Saladin's dynasty.","phases":[]},{"id":"mamluk","name":"Mamluk Sultanate","region":"mena","start":1250,"end":1517,"certainty":"standard","wiki":"Mamluk_Sultanate","note":"Slave-soldier sultanate in Egypt and Syria; ended by the Ottomans.","phases":[]},{"id":"ottoman","name":"Ottoman Empire","region":"mena","start":1299,"end":1922,"certainty":"standard","wiki":"Ottoman_Empire","note":"From an Anatolian beylik to an empire spanning three continents; abolished in 1922.","phases":[["Rise",1299,1453],["Classical",1453,1566],["Reform",1566,1922]]},{"id":"turkey","name":"Republic of Turkiye","region":"mena","start":1923,"end":null,"certainty":"standard","wiki":"Turkey","note":"Proclaimed in 1923; the name Turkiye was adopted internationally in 2022.","phases":[]},{"id":"indus","name":"Indus Valley Civilization","region":"csa","start":-3300,"end":-1300,"certainty":"standard","wiki":"Indus_Valley_Civilisation","note":"Harappa and Mohenjo-daro; the script remains undeciphered.","phases":[["Early",-3300,-2600],["Mature",-2600,-1900],["Late",-1900,-1300]]},{"id":"vedic","name":"Vedic period","region":"csa","start":-1500,"end":-500,"certainty":"approx","wiki":"Vedic_period","note":"Composition of the Vedas; dates rest on textual and archaeological inference.","phases":[]},{"id":"mahajanapadas","name":"Mahajanapadas","region":"csa","start":-600,"end":-345,"certainty":"approx","wiki":"Mahajanapadas","note":"Sixteen major states of the Gangetic plain.","phases":[]},{"id":"maurya","name":"Maurya Empire","region":"csa","start":-322,"end":-185,"certainty":"standard","wiki":"Maurya_Empire","note":"Chandragupta and Ashoka; first to unify most of the subcontinent.","phases":[]},{"id":"satavahana","name":"Satavahana dynasty","region":"csa","start":-230,"end":220,"certainty":"approx","wiki":"Satavahana_dynasty","note":"Deccan power during the early centuries CE.","phases":[]},{"id":"kushan","name":"Kushan Empire","region":"csa","start":30,"end":375,"certainty":"approx","wiki":"Kushan_Empire","note":"Linked India and the Silk Road; spread of Gandhara art.","phases":[]},{"id":"gupta","name":"Gupta Empire","region":"csa","start":240,"end":550,"certainty":"standard","wiki":"Gupta_Empire","note":"The dynasty is dated from the mid-3rd century; imperial expansion dates from Chandragupta I around 320. Often called a classical age of Indian art and mathematics.","phases":[]},{"id":"bactria","name":"Greco-Bactrian Kingdom","region":"csa","start":-256,"end":-125,"certainty":"approx","wiki":"Greco-Bactrian_Kingdom","note":"Greek-ruled state in Afghanistan and Central Asia.","phases":[]},{"id":"pala","name":"Pala Empire","region":"csa","start":750,"end":1161,"certainty":"approx","wiki":"Pala_Empire","note":"Buddhist dynasty of Bengal and Bihar.","phases":[]},{"id":"chola","name":"Chola dynasty","region":"csa","start":848,"end":1279,"certainty":"standard","wiki":"Chola_dynasty","note":"South Indian maritime empire; Great Living Chola Temples.","phases":[]},{"id":"delhi","name":"Delhi Sultanate","region":"csa","start":1206,"end":1526,"certainty":"standard","wiki":"Delhi_Sultanate","note":"Five dynasties from the Ghurid conquest to the First Battle of Panipat.","phases":[]},{"id":"ahom","name":"Ahom Kingdom","region":"csa","start":1228,"end":1826,"certainty":"approx","wiki":"Ahom_kingdom","note":"Assam; resisted Mughal expansion.","phases":[]},{"id":"vijayanagara","name":"Vijayanagara Empire","region":"csa","start":1336,"end":1646,"certainty":"standard","wiki":"Vijayanagara_Empire","note":"Capital at Hampi; sacked after the Battle of Talikota.","phases":[]},{"id":"mughal","name":"Mughal Empire","region":"csa","start":1526,"end":1857,"certainty":"standard","wiki":"Mughal_Empire","note":"Babur to the exile of Bahadur Shah II in 1857.","phases":[]},{"id":"maratha","name":"Maratha Empire","region":"csa","start":1674,"end":1818,"certainty":"standard","wiki":"Maratha_Empire","note":"Shivaji's state; the last major power before British rule.","phases":[]},{"id":"sikh","name":"Sikh Empire","region":"csa","start":1799,"end":1849,"certainty":"standard","wiki":"Sikh_Empire","note":"Ranjit Singh's state in the Punjab.","phases":[]},{"id":"raj","name":"British Raj","region":"csa","start":1858,"end":1947,"certainty":"standard","wiki":"British_Raj","note":"Crown rule after the 1857 rebellion.","phases":[]},{"id":"india","name":"Republic of India","region":"csa","start":1947,"end":null,"certainty":"standard","wiki":"India","note":"Independent since 1947; a republic from 1950.","phases":[]},{"id":"xia","name":"Xia dynasty","region":"eastasia","start":-2070,"end":-1600,"certainty":"disputed","wiki":"Xia_dynasty","note":"Known from later texts; its existence as a state is debated among archaeologists.","phases":[]},{"id":"shang","name":"Shang dynasty","region":"eastasia","start":-1600,"end":-1046,"certainty":"standard","wiki":"Shang_dynasty","note":"Oracle bones are the earliest body of Chinese writing.","phases":[]},{"id":"zhou","name":"Zhou dynasty","region":"eastasia","start":-1046,"end":-256,"certainty":"standard","wiki":"Zhou_dynasty","note":"Longest-lasting Chinese dynasty.","phases":[["Western Zhou",-1046,-771],["Eastern Zhou",-771,-256]]},{"id":"qin","name":"Qin dynasty","region":"eastasia","start":-221,"end":-206,"certainty":"standard","wiki":"Qin_dynasty","note":"First imperial unification; standardised script, coinage and measures.","phases":[]},{"id":"han","name":"Han dynasty","region":"eastasia","start":-206,"end":220,"certainty":"standard","wiki":"Han_dynasty","note":"Silk Road expansion; paper appears by the 2nd century CE.","phases":[["Western Han",-206,9],["Eastern Han",25,220]]},{"id":"threekingdoms","name":"Three Kingdoms","region":"eastasia","start":220,"end":280,"certainty":"standard","wiki":"Three_Kingdoms","note":"Wei, Shu and Wu.","phases":[]},{"id":"tang","name":"Tang dynasty","region":"eastasia","start":618,"end":907,"certainty":"standard","wiki":"Tang_dynasty","note":"Cosmopolitan capital at Chang'an.","phases":[]},{"id":"song","name":"Song dynasty","region":"eastasia","start":960,"end":1279,"certainty":"standard","wiki":"Song_dynasty","note":"Printing, gunpowder weapons and a money economy; northern China lost in 1127.","phases":[["Northern Song",960,1127],["Southern Song",1127,1279]]},{"id":"yuan","name":"Yuan dynasty","region":"eastasia","start":1271,"end":1368,"certainty":"standard","wiki":"Yuan_dynasty","note":"Mongol rule in China under Kublai Khan.","phases":[]},{"id":"ming","name":"Ming dynasty","region":"eastasia","start":1368,"end":1644,"certainty":"standard","wiki":"Ming_dynasty","note":"Rebuilt the Great Wall and sent Zheng He's fleets.","phases":[]},{"id":"qing","name":"Qing dynasty","region":"eastasia","start":1636,"end":1912,"certainty":"standard","wiki":"Qing_dynasty","note":"Last imperial dynasty; abdicated in 1912.","phases":[]},{"id":"roc","name":"Republic of China","region":"eastasia","start":1912,"end":1949,"certainty":"standard","wiki":"Republic_of_China_(1912–1949)","note":"Mainland republic; retreated to Taiwan in 1949.","phases":[]},{"id":"prc","name":"People's Republic of China","region":"eastasia","start":1949,"end":null,"certainty":"standard","wiki":"China","note":"Founded in 1949.","phases":[]},{"id":"gojoseon","name":"Gojoseon","region":"eastasia","start":-2333,"end":-108,"certainty":"disputed","wiki":"Gojoseon","note":"Traditional founding date 2333 BCE is legendary; a state is attested by the 4th century BCE.","phases":[]},{"id":"goguryeo","name":"Goguryeo","region":"eastasia","start":-37,"end":668,"certainty":"standard","wiki":"Goguryeo","note":"Northern Korean kingdom; fell to an alliance of Silla and Tang.","phases":[]},{"id":"goryeo","name":"Goryeo","region":"eastasia","start":918,"end":1392,"certainty":"standard","wiki":"Goryeo","note":"Gave Korea its English name.","phases":[]},{"id":"joseon","name":"Joseon","region":"eastasia","start":1392,"end":1897,"certainty":"standard","wiki":"Joseon","note":"Confucian state with the Hangul alphabet (1443).","phases":[]},{"id":"jomon","name":"Jomon period","region":"eastasia","start":-3500,"end":-300,"certainty":"approx","wiki":"Jōmon_period","note":"Starts far earlier than 3500 BCE (c. 14,000 BCE); the bar shows only the part inside this chart's range.","phases":[]},{"id":"yayoi","name":"Yayoi period","region":"eastasia","start":-300,"end":250,"certainty":"approx","wiki":"Yayoi_period","note":"Wet-rice agriculture and bronze and iron working.","phases":[]},{"id":"yamato","name":"Yamato court (Kofun and Asuka)","region":"eastasia","start":250,"end":710,"certainty":"approx","wiki":"Kofun_period","note":"Formation of a Japanese state centred on the Yamato court; the Kofun period runs to about 538, then the Asuka period.","phases":[]},{"id":"nara","name":"Nara period","region":"eastasia","start":710,"end":794,"certainty":"standard","wiki":"Nara_period","note":"First permanent capital.","phases":[]},{"id":"heian","name":"Heian period","region":"eastasia","start":794,"end":1185,"certainty":"standard","wiki":"Heian_period","note":"Imperial court culture; Tale of Genji.","phases":[]},{"id":"kamakura","name":"Kamakura shogunate","region":"eastasia","start":1185,"end":1333,"certainty":"standard","wiki":"Kamakura_shogunate","note":"First shogunate; repelled the Mongol invasions.","phases":[]},{"id":"tokugawa","name":"Tokugawa shogunate","region":"eastasia","start":1603,"end":1868,"certainty":"standard","wiki":"Tokugawa_shogunate","note":"Edo period; closed-country policy until 1853.","phases":[]},{"id":"japan_empire","name":"Empire of Japan","region":"eastasia","start":1868,"end":1947,"certainty":"standard","wiki":"Empire_of_Japan","note":"Meiji restoration to the post-war constitution.","phases":[]},{"id":"japan","name":"Japan","region":"eastasia","start":1947,"end":null,"certainty":"standard","wiki":"Japan","note":"Post-war constitutional monarchy.","phases":[]},{"id":"tibet","name":"Tibetan Empire","region":"eastasia","start":618,"end":842,"certainty":"approx","wiki":"Tibetan_Empire","note":"Rival of Tang China; collapsed in the 9th century.","phases":[]},{"id":"funnan","name":"Funan","region":"seasia","start":50,"end":627,"certainty":"approx","wiki":"Funan","note":"Early state in the Mekong delta, known mostly from Chinese accounts.","phases":[]},{"id":"chenla","name":"Chenla","region":"seasia","start":550,"end":802,"certainty":"approx","wiki":"Chenla","note":"Successor to Funan; the label covers several polities.","phases":[]},{"id":"khmer","name":"Khmer Empire","region":"seasia","start":802,"end":1431,"certainty":"standard","wiki":"Khmer_Empire","note":"Angkor; the largest pre-industrial city in the world by some estimates.","phases":[]},{"id":"champa","name":"Champa","region":"seasia","start":192,"end":1832,"certainty":"approx","wiki":"Champa","note":"Coastal states of central Vietnam; absorbed by Vietnam in the 19th century.","phases":[]},{"id":"dai_viet","name":"Dai Viet","region":"seasia","start":968,"end":1804,"certainty":"standard","wiki":"Đại_Việt","note":"Vietnamese state from the end of Chinese rule to the Nguyen dynasty.","phases":[]},{"id":"srivijaya","name":"Srivijaya","region":"seasia","start":650,"end":1377,"certainty":"disputed","wiki":"Srivijaya","note":"Maritime empire based in Sumatra; its centre is still debated.","phases":[]},{"id":"pagan","name":"Pagan Kingdom","region":"seasia","start":849,"end":1297,"certainty":"standard","wiki":"Pagan_Kingdom","note":"First Burmese empire; fell to the Mongols.","phases":[]},{"id":"sukhothai","name":"Sukhothai Kingdom","region":"seasia","start":1238,"end":1438,"certainty":"approx","wiki":"Sukhothai_Kingdom","note":"Early Thai state.","phases":[]},{"id":"majapahit","name":"Majapahit","region":"seasia","start":1293,"end":1527,"certainty":"standard","wiki":"Majapahit","note":"Javanese empire.","phases":[]},{"id":"ayutthaya","name":"Ayutthaya Kingdom","region":"seasia","start":1351,"end":1767,"certainty":"standard","wiki":"Ayutthaya_Kingdom","note":"Siam's capital until destroyed by Burma in 1767.","phases":[]},{"id":"brunei","name":"Brunei Sultanate","region":"seasia","start":1368,"end":null,"certainty":"standard","wiki":"Brunei","note":"One of the longest-surviving sultanates; still a sovereign state.","phases":[]},{"id":"malacca","name":"Sultanate of Malacca","region":"seasia","start":1400,"end":1511,"certainty":"standard","wiki":"Malacca_Sultanate","note":"Taken by Portugal in 1511.","phases":[]},{"id":"mataram","name":"Mataram Sultanate","region":"seasia","start":1587,"end":1755,"certainty":"approx","wiki":"Mataram_Sultanate","note":"Central Java; split into Surakarta and Yogyakarta.","phases":[]},{"id":"spanish_ph","name":"Spanish East Indies","region":"seasia","start":1565,"end":1898,"certainty":"standard","wiki":"Spanish_East_Indies","note":"The Philippines under Spain, run from Mexico City until 1821.","phases":[]},{"id":"konbaung","name":"Konbaung dynasty","region":"seasia","start":1752,"end":1885,"certainty":"standard","wiki":"Konbaung_dynasty","note":"Last Burmese monarchy; annexed by Britain in 1885.","phases":[]},{"id":"thailand","name":"Thailand","region":"seasia","start":1782,"end":null,"certainty":"standard","wiki":"Thailand","note":"Rattanakosin period; never colonised.","phases":[]},{"id":"indonesia","name":"Indonesia","region":"seasia","start":1945,"end":null,"certainty":"standard","wiki":"Indonesia","note":"Proclaimed independence in 1945.","phases":[]},{"id":"vietnam","name":"Vietnam","region":"seasia","start":1945,"end":null,"certainty":"standard","wiki":"Vietnam","note":"Democratic Republic in 1945; reunified in 1976.","phases":[]},{"id":"philippines","name":"Philippines","region":"seasia","start":1946,"end":null,"certainty":"standard","wiki":"Philippines","note":"Independent in 1946.","phases":[]},{"id":"aboriginal","name":"Aboriginal Australian societies","region":"oceania","start":-3500,"end":null,"certainty":"standard","wiki":"Aboriginal_Australians","note":"Presence goes back at least 50,000 years; the bar shows only the part inside this chart's range.","phases":[]},{"id":"lapita","name":"Lapita culture","region":"oceania","start":-1600,"end":-500,"certainty":"approx","wiki":"Lapita_culture","note":"Ancestral Oceanian culture known for dentate-stamped pottery.","phases":[]},{"id":"polynesian","name":"Polynesian expansion","region":"oceania","start":-1000,"end":1300,"certainty":"approx","wiki":"Polynesians","note":"Settlement of the Pacific islands from Tonga and Samoa outward to Rapa Nui and Hawaii.","phases":[]},{"id":"tu_i_tonga","name":"Tu'i Tonga Empire","region":"oceania","start":950,"end":1826,"certainty":"approx","wiki":"Tuʻi_Tonga_Empire","note":"Tongan maritime polity.","phases":[]},{"id":"rapa_nui","name":"Rapa Nui (Easter Island)","region":"oceania","start":1200,"end":1868,"certainty":"approx","wiki":"Rapa_Nui","note":"Moai construction; Peruvian slaving raids and disease in the 1860s.","phases":[]},{"id":"maori","name":"Maori iwi (Aotearoa)","region":"oceania","start":1300,"end":1840,"certainty":"approx","wiki":"Māori_people","note":"Settlement from eastern Polynesia; Treaty of Waitangi in 1840.","phases":[]},{"id":"hawaii","name":"Kingdom of Hawaii","region":"oceania","start":1795,"end":1893,"certainty":"standard","wiki":"Kingdom_of_Hawaii","note":"Unified by Kamehameha I; overthrown in 1893.","phases":[]},{"id":"australia","name":"Australia","region":"oceania","start":1901,"end":null,"certainty":"standard","wiki":"Australia","note":"Federation of the six colonies in 1901.","phases":[]},{"id":"new_zealand","name":"New Zealand","region":"oceania","start":1840,"end":null,"certainty":"standard","wiki":"New_Zealand","note":"British colony from 1840; dominion in 1907.","phases":[]},{"id":"poverty_point","name":"Poverty Point","region":"namerica","start":-1700,"end":-1100,"certainty":"approx","wiki":"Poverty_Point","note":"Earthwork complex in Louisiana.","phases":[]},{"id":"adena","name":"Adena culture","region":"namerica","start":-500,"end":100,"certainty":"approx","wiki":"Adena_culture","note":"Mound-building culture of the Ohio valley, dated c. 500 BCE to 100 CE.","phases":[]},{"id":"hopewell","name":"Hopewell tradition","region":"namerica","start":-100,"end":500,"certainty":"approx","wiki":"Hopewell_tradition","note":"Exchange networks across eastern North America.","phases":[]},{"id":"pueblo","name":"Ancestral Puebloans","region":"namerica","start":100,"end":1300,"certainty":"approx","wiki":"Ancestral_Puebloans","note":"Chaco Canyon and Mesa Verde; drought and migration after 1300.","phases":[]},{"id":"mississippian","name":"Mississippian culture","region":"namerica","start":800,"end":1600,"certainty":"approx","wiki":"Mississippian_culture","note":"Cahokia was its largest centre.","phases":[]},{"id":"thule","name":"Thule / Inuit","region":"namerica","start":1000,"end":null,"certainty":"approx","wiki":"Thule_people","note":"Ancestors of the Inuit; expanded across the Arctic.","phases":[]},{"id":"iroquois","name":"Haudenosaunee Confederacy","region":"namerica","start":1450,"end":null,"certainty":"disputed","wiki":"Iroquois","note":"Founding date is debated, ranging from the 12th to the 15th century.","phases":[]},{"id":"norse_greenland","name":"Norse Greenland","region":"namerica","start":985,"end":1450,"certainty":"approx","wiki":"Norse_colonization_of_North_America","note":"Erik the Red's colony; the settlements died out in the 15th century.","phases":[]},{"id":"colonies","name":"Thirteen Colonies","region":"namerica","start":1607,"end":1776,"certainty":"standard","wiki":"Thirteen_Colonies","note":"Jamestown to independence.","phases":[]},{"id":"usa","name":"United States","region":"namerica","start":1776,"end":null,"certainty":"standard","wiki":"United_States","note":"Declaration of Independence in 1776.","phases":[]},{"id":"canada","name":"Canada","region":"namerica","start":1867,"end":null,"certainty":"standard","wiki":"Canada","note":"Confederation in 1867.","phases":[]},{"id":"olmec","name":"Olmec civilization","region":"mesoamerica","start":-1200,"end":-400,"certainty":"approx","wiki":"Olmecs","note":"San Lorenzo and La Venta; colossal heads. Some archaeologists push the beginnings back to c. 1600 BCE.","phases":[]},{"id":"maya","name":"Maya civilization","region":"mesoamerica","start":-2000,"end":1697,"certainty":"standard","wiki":"Maya_civilization","note":"Long count, writing and city-states; the last independent Maya kingdom fell in 1697.","phases":[["Preclassic",-2000,250],["Classic",250,900],["Postclassic",900,1697]]},{"id":"teotihuacan","name":"Teotihuacan","region":"mesoamerica","start":-100,"end":550,"certainty":"approx","wiki":"Teotihuacan","note":"Huge city in the Valley of Mexico; collapsed in the 6th-7th century.","phases":[]},{"id":"zapotec","name":"Zapotec civilization","region":"mesoamerica","start":-500,"end":1521,"certainty":"approx","wiki":"Zapotec_civilization","note":"Monte Alban; one of the earliest writing systems in the Americas.","phases":[]},{"id":"toltec","name":"Toltec","region":"mesoamerica","start":900,"end":1150,"certainty":"approx","wiki":"Toltec","note":"Tula; much of what is written about them comes from later Aztec accounts.","phases":[]},{"id":"aztec","name":"Aztec Empire","region":"mesoamerica","start":1428,"end":1521,"certainty":"standard","wiki":"Aztec_Empire","note":"Triple Alliance of Tenochtitlan, Texcoco and Tlacopan.","phases":[]},{"id":"purepecha","name":"Purepecha Empire","region":"mesoamerica","start":1300,"end":1530,"certainty":"approx","wiki":"Purépecha_Empire","note":"Michoacan; resisted the Aztecs, fell to Spain.","phases":[]},{"id":"new_spain","name":"New Spain","region":"mesoamerica","start":1521,"end":1821,"certainty":"standard","wiki":"New_Spain","note":"Spanish viceroyalty from the fall of Tenochtitlan to independence.","phases":[]},{"id":"mexico","name":"Mexico","region":"mesoamerica","start":1821,"end":null,"certainty":"standard","wiki":"Mexico","note":"Independent in 1821.","phases":[]},{"id":"caral","name":"Caral-Supe civilization","region":"samerica","start":-3500,"end":-1800,"certainty":"approx","wiki":"Caral–Supe_civilization","note":"Among the oldest urban societies in the Americas, in coastal Peru.","phases":[]},{"id":"chavin","name":"Chavin culture","region":"samerica","start":-900,"end":-200,"certainty":"approx","wiki":"Chavín_culture","note":"Andean ceremonial centre at Chavin de Huantar.","phases":[]},{"id":"paracas","name":"Paracas culture","region":"samerica","start":-800,"end":-100,"certainty":"approx","wiki":"Paracas_culture","note":"South coast of Peru; famous textiles.","phases":[]},{"id":"nazca","name":"Nazca culture","region":"samerica","start":-100,"end":800,"certainty":"approx","wiki":"Nazca_culture","note":"The Nazca Lines.","phases":[]},{"id":"moche","name":"Moche culture","region":"samerica","start":100,"end":800,"certainty":"approx","wiki":"Moche_culture","note":"North coast of Peru; adobe pyramids.","phases":[]},{"id":"tiwanaku","name":"Tiwanaku","region":"samerica","start":500,"end":1000,"certainty":"approx","wiki":"Tiwanaku","note":"Highland polity near Lake Titicaca.","phases":[]},{"id":"wari","name":"Wari Empire","region":"samerica","start":600,"end":1100,"certainty":"approx","wiki":"Wari_culture","note":"First Andean empire, before the Inca.","phases":[]},{"id":"chimu","name":"Chimu Empire","region":"samerica","start":900,"end":1470,"certainty":"approx","wiki":"Chimú_culture","note":"Chan Chan; conquered by the Inca.","phases":[]},{"id":"inca","name":"Inca Empire","region":"samerica","start":1438,"end":1533,"certainty":"standard","wiki":"Inca_Empire","note":"Tawantinsuyu; fell to Pizarro.","phases":[]},{"id":"muisca","name":"Muisca Confederation","region":"samerica","start":800,"end":1540,"certainty":"approx","wiki":"Muisca_Confederation","note":"Highlands of modern Colombia; the origin of the El Dorado story.","phases":[]},{"id":"peru_viceroyalty","name":"Viceroyalty of Peru","region":"samerica","start":1542,"end":1824,"certainty":"standard","wiki":"Viceroyalty_of_Peru","note":"Spanish rule in South America.","phases":[]},{"id":"gran_colombia","name":"Gran Colombia","region":"samerica","start":1819,"end":1831,"certainty":"standard","wiki":"Gran_Colombia","note":"Bolivar's republic, which split into Colombia, Venezuela and Ecuador.","phases":[]},{"id":"brazil_empire","name":"Empire of Brazil","region":"samerica","start":1822,"end":1889,"certainty":"standard","wiki":"Empire_of_Brazil","note":"Independent monarchy; republic in 1889.","phases":[]},{"id":"argentina","name":"Argentina","region":"samerica","start":1816,"end":null,"certainty":"standard","wiki":"Argentina","note":"Independent in 1816.","phases":[]}],"milestones":[{"id":"writing","name":"First writing (cuneiform, Uruk)","year":-3200,"certainty":"standard","wiki":"History_of_writing","note":"Clay tablets in Sumer."},{"id":"wheel","name":"Potter's wheel and wheeled vehicles","year":-3500,"certainty":"approx","wiki":"Wheel","note":"Earliest wheel evidence is from Mesopotamia and the steppe."},{"id":"bronze","name":"Bronze working","year":-3300,"certainty":"approx","wiki":"Bronze_Age","note":"Copper-tin alloy appears in the Near East and southeast Europe."},{"id":"pyramids","name":"Great Pyramid of Giza","year":-2560,"certainty":"standard","wiki":"Great_Pyramid_of_Giza","note":"Built for Khufu, c. 2560 BCE."},{"id":"hammurabi","name":"Code of Hammurabi","year":-1754,"certainty":"approx","wiki":"Code_of_Hammurabi","note":"The stele is dated to his reign, c. 1754 BCE."},{"id":"alphabet","name":"Early alphabet (Proto-Sinaitic)","year":-1800,"certainty":"disputed","wiki":"Proto-Sinaitic_script","note":"Dating rests on a small number of inscriptions."},{"id":"iron","name":"Iron working","year":-1200,"certainty":"approx","wiki":"Iron_Age","note":"Iron smelting spreads across the Near East and Europe."},{"id":"olympics","name":"First Olympic Games","year":-776,"certainty":"standard","wiki":"Ancient_Olympic_Games","note":"Traditional date."},{"id":"buddha","name":"Life of the Buddha","year":-500,"certainty":"disputed","wiki":"The_Buddha","note":"Traditionally c. 563-483 BCE; recent scholarship argues for later dates."},{"id":"confucius","name":"Confucius","year":-551,"certainty":"standard","wiki":"Confucius","note":"551-479 BCE."},{"id":"paper","name":"Papermaking in China","year":105,"certainty":"standard","wiki":"Papermaking","note":"Attributed to Cai Lun's workshop, 105 CE."},{"id":"silkroad","name":"Silk Road trade","year":-130,"certainty":"approx","wiki":"Silk_Road","note":"Zhang Qian's missions open regular trade c. 130 BCE."},{"id":"christianity","name":"Christianity","year":30,"certainty":"approx","wiki":"Christianity","note":"Earliest Christian communities, c. 30-50 CE."},{"id":"islam","name":"Islam","year":610,"certainty":"standard","wiki":"Islam","note":"Muhammad's first revelations, c. 610 CE."},{"id":"printing","name":"Diamond Sutra, earliest dated printed book","year":868,"certainty":"standard","wiki":"Diamond_Sutra","note":"Printed in China with woodblocks; the colophon is dated 868 CE."},{"id":"gunpowder","name":"Gunpowder","year":850,"certainty":"approx","wiki":"Gunpowder","note":"Chinese alchemical texts describe it by the 9th century."},{"id":"compass","name":"Magnetic compass in navigation","year":1100,"certainty":"approx","wiki":"Compass","note":"Described in Song China in the 11th century."},{"id":"gutenberg","name":"Gutenberg's printing press","year":1440,"certainty":"standard","wiki":"Printing_press","note":"Movable type in Europe, c. 1440-1450."},{"id":"columbus","name":"Columbus reaches the Americas","year":1492,"certainty":"standard","wiki":"Voyages_of_Christopher_Columbus","note":"First transatlantic voyage, 1492."},{"id":"copernicus","name":"Copernicus: Sun-centred cosmos","year":1543,"certainty":"standard","wiki":"Nicolaus_Copernicus","note":"De revolutionibus published in 1543."},{"id":"steam","name":"Steam engine (Newcomen)","year":1712,"certainty":"standard","wiki":"Newcomen_steam_engine","note":"First practical atmospheric engine."},{"id":"us_independence","name":"United States independence","year":1776,"certainty":"standard","wiki":"United_States_Declaration_of_Independence","note":"Declared 4 July 1776."},{"id":"french_rev","name":"French Revolution","year":1789,"certainty":"standard","wiki":"French_Revolution","note":"Estates-General and the Bastille."},{"id":"railway","name":"First public railway","year":1825,"certainty":"standard","wiki":"Stockton_and_Darlington_Railway","note":"Stockton and Darlington, 1825."},{"id":"darwin","name":"Darwin's Origin of Species","year":1859,"certainty":"standard","wiki":"On_the_Origin_of_Species","note":"Published 1859."},{"id":"electric","name":"Practical electric light","year":1879,"certainty":"standard","wiki":"Incandescent_light_bulb","note":"Edison's carbon filament lamp."},{"id":"flight","name":"First powered flight","year":1903,"certainty":"standard","wiki":"Wright_Flyer","note":"Wright brothers, December 1903."},{"id":"ww1","name":"First World War","year":1914,"certainty":"standard","wiki":"World_War_I","note":"1914-1918."},{"id":"ww2","name":"Second World War","year":1939,"certainty":"standard","wiki":"World_War_II","note":"1939-1945."},{"id":"un","name":"United Nations","year":1945,"certainty":"standard","wiki":"United_Nations","note":"Founded 1945."},{"id":"transistor","name":"Transistor","year":1947,"certainty":"standard","wiki":"Transistor","note":"Bell Labs, 1947."},{"id":"space","name":"First human in space","year":1961,"certainty":"standard","wiki":"Yuri_Gagarin","note":"Gagarin, 12 April 1961."},{"id":"moon","name":"First Moon landing","year":1969,"certainty":"standard","wiki":"Apollo_11","note":"Apollo 11, July 1969."},{"id":"web","name":"World Wide Web","year":1989,"certainty":"standard","wiki":"World_Wide_Web","note":"Tim Berners-Lee's proposal, 1989."},{"id":"smartphone","name":"Modern smartphone","year":2007,"certainty":"standard","wiki":"IPhone_(1st_generation)","note":"The first iPhone, 2007."}]}</script>
+<script>
+(function () {
+  'use strict';
+  var DATA = JSON.parse(document.getElementById('tl-data').textContent);
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var MINY = -3500, MAXY = 2026, TODAY = 2026;
+  var ERAS = [
+    { name: 'Bronze Age', a: -3300, b: -1200 },
+    { name: 'Iron Age', a: -1200, b: -550 },
+    { name: 'Classical Antiquity', a: -550, b: 500 },
+    { name: 'Medieval & Post-Classical', a: 500, b: 1500 },
+    { name: 'Early Modern', a: 1500, b: 1800 },
+    { name: 'Modern', a: 1800, b: TODAY }
+  ];
+
+  var root = document.querySelector('[data-timeline]');
+  var searchInput = document.getElementById('tl-search');
+  var resultsBox = document.getElementById('tl-results');
+  var chipsBox = document.getElementById('tl-chips');
+  var axisSvg = document.getElementById('tl-axis');
+  var labelsBox = document.getElementById('tl-labels');
+  var canvas = document.getElementById('tl-canvas');
+  var canvasSvg = document.getElementById('tl-canvas-svg');
+  var tip = document.getElementById('tl-tip');
+  var detail = document.getElementById('tl-detail');
+  var yearRange = document.getElementById('tl-year');
+  var yearLabel = document.getElementById('tl-year-label');
+  var aliveBox = document.getElementById('tl-alive');
+  var countLabel = document.getElementById('tl-year-count');
+
+  var view = { a: MINY, b: MAXY };
+  var cursorYear = -500;
+  var hidden = {};
+  var selected = null;
+  var lanes = [];
+  var MS_H = 34;
+  var SUB = 20;
+
+  function el(name, attrs, text) {
+    var n = document.createElementNS(SVGNS, name);
+    if (attrs) for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function endOf(e) { return e.end === null || e.end === undefined ? TODAY : e.end; }
+  function fmtYear(y) { y = Math.round(y); return y < 0 ? (-y) + ' BCE' : (y === 0 ? '1 BCE' : y + ' CE'); }
+  function fmtRange(s, e) {
+    if (e === null || e === undefined) return fmtYear(s) + ' \u2013 present';
+    var a = Math.round(s), b = Math.round(e);
+    if (a < 0 && b < 0) return (-a) + ' \u2013 ' + (-b) + ' BCE';
+    if (a >= 0 && b >= 0) return a + ' \u2013 ' + b + ' CE';
+    return fmtYear(a) + ' \u2013 ' + fmtYear(b);
+  }
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function regionOf(id) { for (var i = 0; i < DATA.regions.length; i++) if (DATA.regions[i].id === id) return DATA.regions[i]; return null; }
+  function certaintyWord(c) { return c === 'disputed' ? 'Disputed dating' : c === 'approx' ? 'Approximate dates' : 'Conventional dates'; }
+
+  /* ---------- layout ---------- */
+  function layout() {
+    lanes = DATA.regions.map(function (r) {
+      var items = DATA.entities.filter(function (e) { return e.region === r.id; })
+        .sort(function (x, y) { return (x.start - y.start) || (endOf(y) - endOf(x)); });
+      var rows = [];
+      items.forEach(function (it) {
+        var end = endOf(it);
+        var idx = -1;
+        for (var i = 0; i < rows.length; i++) { if (it.start > rows[i] + 6) { idx = i; break; } }
+        if (idx < 0) { rows.push(end); idx = rows.length - 1; }
+        else rows[idx] = Math.max(rows[idx], end);
+        it._row = idx;
+      });
+      return { region: r, items: items, rows: Math.max(1, rows.length), height: Math.max(1, rows.length) * SUB + 12 };
+    });
+  }
+
+  /* ---------- view-dependent row packing ---------- */
+  var packSpan = 0, packCenter = 0;
+
+  function packFor(a, b) {
+    var gap = Math.max(1.5, (b - a) * 0.0015);
+    lanes.forEach(function (l) {
+      var rows = [];
+      for (var i = 0; i < l.items.length; i++) {
+        var it = l.items[i];
+        var e0 = endOf(it);
+        if (e0 < a || it.start > b) continue;
+        var s0 = Math.max(it.start, a);
+        var idx = -1;
+        for (var r = 0; r < rows.length; r++) { if (s0 > rows[r] + gap) { idx = r; break; } }
+        var e1 = Math.min(e0, b);
+        if (idx < 0) { rows.push(e1); idx = rows.length - 1; }
+        else if (e1 > rows[idx]) rows[idx] = e1;
+        it._row = idx;
+      }
+      l.rows = Math.max(1, rows.length);
+      l.height = l.rows * SUB + 12;
+    });
+  }
+
+  function needRepack() {
+    var span = view.b - view.a, center = (view.a + view.b) / 2;
+    if (!packSpan) return true;
+    if (Math.abs(span - packSpan) / packSpan > 0.10) return true;
+    if (Math.abs(center - packCenter) > span * 0.30) return true;
+    return false;
+  }
+
+  /* ---------- build ---------- */
+  function build() {
+    labelsBox.innerHTML = '';
+    canvasSvg.innerHTML = '';
+    axisSvg.innerHTML = '';
+    var defs = el('defs');
+    canvasSvg.appendChild(defs);
+
+    var total = MS_H;
+    lanes.forEach(function (l) { if (!hidden[l.region.id]) total += l.height; });
+    canvasSvg.setAttribute('viewBox', '0 0 100 ' + total);
+    canvasSvg.setAttribute('height', total);
+    canvasSvg.style.height = total + 'px';
+    canvasSvg.setAttribute('width', '100%');
+
+    /* milestone lane */
+    if (!hidden.milestones) {
+      var msGroup = el('g', { 'class': 'tl-ms-lane' });
+      msGroup.appendChild(el('line', { x1: 0, y1: MS_H - 6, x2: 4000, y2: MS_H - 6, 'class': 'tl-lane-rule' }));
+      DATA.milestones.slice().sort(function (a, b) { return a.year - b.year; }).forEach(function (m) {
+        var g = el('g', { 'class': 'tl-bar tl-ms-item', 'data-id': 'M:' + m.id });
+        var d = el('rect', { x: 0, y: MS_H - 22, width: 7, height: 7, 'class': 'tl-ms' });
+        var t = el('text', { 'class': 'tl-ms-label', y: MS_H - 26 });
+        t.textContent = m.name;
+        g.appendChild(d); g.appendChild(t);
+        g._d = d; g._t = t; g._m = m;
+        msGroup.appendChild(g);
+      });
+      canvasSvg.appendChild(msGroup);
+      var lab = document.createElement('div');
+      lab.className = 'tl-lane-label';
+      lab.style.height = MS_H + 'px';
+      lab.innerHTML = '<span class="dot" style="background:#8a8378;border-radius:50%"></span><span class="nm"><span class="full">Milestones</span><span class="short">Milestones</span><span class="ct">' + DATA.milestones.length + ' events</span></span>';
+      labelsBox.appendChild(lab);
+    }
+
+    /* region lanes */
+    lanes.forEach(function (l) {
+      if (hidden[l.region.id]) return;
+      var g = el('g', { 'class': 'tl-lane' });
+      g._y = 0;
+      var lgbg = el('rect', { 'class': 'tl-lane-bg', x: 0, y: 0, width: 4000, height: l.height, fill: (lanes.indexOf(l) % 2 ? '#fdfcf9' : '#ffffff') });
+      g.appendChild(lgbg);
+      l._bg = lgbg;
+      l.items.forEach(function (it) {
+        var bg = el('g', { 'class': 'tl-bar', 'data-id': it.id });
+        var fill = el('rect', { 'class': 'tl-bar-fill', rx: 3.5, height: 15, fill: l.region.color, y: 0, x: 0, width: 4 });
+        if (it.certainty === 'approx') { fill.setAttribute('stroke', l.region.color); fill.setAttribute('stroke-width', 1); fill.setAttribute('stroke-dasharray', '3 2'); }
+        if (it.certainty === 'disputed') { fill.setAttribute('stroke', '#5f5a54'); fill.setAttribute('stroke-width', 1.2); fill.setAttribute('stroke-dasharray', '1.5 2.5'); fill.setAttribute('fill-opacity', '0.88'); }
+        var label = el('text', { 'class': 'tl-bar-label', y: 0, x: 0 });
+        label.textContent = it.name;
+        bg.appendChild(fill); bg.appendChild(label);
+        bg._fill = fill; bg._label = label; bg._it = it; bg._lane = l;
+        it._g = bg;
+        g.appendChild(bg);
+        if (it.phases && it.phases.length) {
+          it.phases.forEach(function (p, i) {
+            if (i === 0) return;
+            var ln = el('line', { 'class': 'tl-phase', y1: 1, y2: 14 });
+            bg.appendChild(ln); (bg._ph = bg._ph || []).push({ ln: ln, y: p[1] });
+          });
+        }
+      });
+      var rule = el('line', { 'class': 'tl-lane-rule', x1: 0, y1: l.height - 0.5, x2: 4000, y2: l.height - 0.5 });
+      g.appendChild(rule);
+      l._rule = rule;
+      var emptyNote = el('text', { 'class': 'tl-empty-note', x: 8, y: 15 });
+      emptyNote.textContent = 'nothing in view';
+      g.appendChild(emptyNote);
+      l._note = emptyNote;
+      canvasSvg.appendChild(g);
+      l._g = g;
+      var lab2 = document.createElement('div');
+      lab2.className = 'tl-lane-label';
+      lab2.style.height = l.height + 'px';
+      lab2.innerHTML = '<span class="dot" style="background:' + l.region.color + '"></span><span class="nm"><span class="full">' + l.region.name + '</span><span class="short">' + (l.region.short || l.region.name) + '</span><span class="ct">' + l.items.length + ' entries</span></span>';
+      labelsBox.appendChild(lab2);
+      l._labelEl = lab2;
+    });
+
+    /* cursor + today lines live in their own group on top */
+    var overlay = el('g', { 'class': 'tl-overlay' });
+    overlay.appendChild(el('line', { 'class': 'tl-today', y1: 0, y2: total, x1: 0, x2: 0 }));
+    var cl = el('line', { 'class': 'tl-cursor', y1: 0, y2: total, x1: 0, x2: 0 });
+    var chit = el('line', { 'class': 'tl-cursor-hit', y1: 0, y2: total, x1: 0, x2: 0 });
+    overlay.appendChild(cl); overlay.appendChild(chit);
+    canvasSvg.appendChild(overlay);
+    canvasSvg._overlay = overlay; canvasSvg._cursor = cl; canvasSvg._cursorHit = chit; canvasSvg._today = overlay.firstChild;
+    canvasSvg._msGroup = canvasSvg.querySelector('.tl-ms-lane');
+  }
+
+  /* ---------- paint ---------- */
+  function paint() {
+    var W = canvas.clientWidth;
+    if (!W) return;
+    var span = view.b - view.a;
+    var k = W / span;
+    function X(y) { return (y - view.a) * k; }
+    var total = parseFloat(canvasSvg.getAttribute('height')) || 600;
+
+    canvasSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + total);
+    canvasSvg.setAttribute('width', W);
+    canvasSvg.setAttribute('height', total);
+    canvasSvg.style.width = W + 'px';
+    canvasSvg.style.height = total + 'px';
+    canvasSvg.setAttribute('preserveAspectRatio', 'none');
+
+    if (needRepack()) {
+      var vspan = view.b - view.a, vcenter = (view.a + view.b) / 2;
+      packSpan = vspan;
+      packCenter = vcenter;
+      packFor(vcenter - vspan * 0.75, vcenter + vspan * 0.75);
+    }
+
+    var y = 0;
+    /* milestones */
+    var msG = canvasSvg._msGroup;
+    if (msG) {
+      var lastEnd = -1e9;
+      Array.prototype.forEach.call(msG.children, function (g) {
+        if (!g._d) return;
+        var m = g._m;
+        var x = X(m.year);
+        g._d.setAttribute('x', x - 3.5);
+        g._d.setAttribute('y', MS_H - 22);
+        g._d.setAttribute('transform', 'rotate(45 ' + x + ' ' + (MS_H - 18.5) + ')');
+        g._t.setAttribute('x', Math.max(x + 7, 4));
+        var tw = 0;
+        try { tw = g._t.getComputedTextLength(); } catch (err) { tw = m.name.length * 4.9; }
+        var show = x > lastEnd + 8 && x >= -20 && x <= W + 20;
+        g._t.style.display = show ? '' : 'none';
+        g._d.style.display = (x >= -10 && x <= W + 10) ? '' : 'none';
+        if (show) lastEnd = x + 7 + tw;
+      });
+      y += MS_H;
+    }
+
+    lanes.forEach(function (l) {
+      if (hidden[l.region.id]) return;
+      var g = l._g;
+      var visCount = 0;
+      for (var vi = 0; vi < l.items.length; vi++) {
+        var it0 = l.items[vi];
+        if (endOf(it0) >= view.a && it0.start <= view.b) visCount++;
+      }
+      var laneH = visCount ? l.height : 26;
+      if (l._labelEl) { l._labelEl.style.height = laneH + 'px'; l._labelEl.style.opacity = visCount ? '1' : '0.55'; }
+      g.setAttribute('transform', 'translate(0,' + y + ')');
+      if (l._bg) { l._bg.setAttribute('width', W); l._bg.setAttribute('height', laneH); }
+      if (l._note) l._note.style.display = visCount ? 'none' : '';
+      if (l._rule) { l._rule.setAttribute('y1', laneH - 0.5); l._rule.setAttribute('y2', laneH - 0.5); }
+      l.items.forEach(function (it) {
+        var bg = it._g;
+        var x0 = X(it.start), x1 = X(endOf(it));
+        var w = Math.max(1.6, x1 - x0);
+        if (it._row >= l.rows) { bg.style.display = 'none'; return; }
+        var rowY = it._row * SUB + 2;
+        var visible = x1 > -40 && x0 < W + 40;
+        bg.style.display = visible ? '' : 'none';
+        if (!visible) return;
+        var f = bg._fill;
+        f.setAttribute('x', x0);
+        f.setAttribute('width', w);
+        f.setAttribute('y', rowY);
+        var est = it.name.length * 5.15 + 14;
+        var lab = bg._label;
+        var visW = Math.min(x1, W) - Math.max(x0, 0);
+        if (visW > est) {
+          lab.style.display = '';
+          lab.setAttribute('x', Math.max(x0 + 7, 5));
+          lab.setAttribute('y', rowY + 8);
+        } else { lab.style.display = 'none'; }
+        if (bg._ph) bg._ph.forEach(function (p) {
+          p.ln.setAttribute('x1', X(p.y));
+          p.ln.setAttribute('x2', X(p.y));
+          p.ln.setAttribute('y1', rowY + 1);
+          p.ln.setAttribute('y2', rowY + 14);
+          p.ln.style.display = w > 26 ? '' : 'none';
+        });
+      });
+      y += laneH;
+    });
+
+    /* resize svg to the actual lane heights */
+    var totalH = y;
+    if (totalH !== parseFloat(canvasSvg.getAttribute('height'))) {
+      canvasSvg.setAttribute('height', totalH);
+      canvasSvg.style.height = totalH + 'px';
+      canvasSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + totalH);
+    }
+    canvasSvg._today.setAttribute('y2', totalH);
+    canvasSvg._cursor.setAttribute('y2', totalH);
+    canvasSvg._cursorHit.setAttribute('y2', totalH);
+
+    /* today + cursor */
+    var tx = X(TODAY), cx = X(cursorYear);
+    canvasSvg._today.setAttribute('x1', tx); canvasSvg._today.setAttribute('x2', tx);
+    canvasSvg._today.style.display = (tx > -2 && tx < W + 2) ? '' : 'none';
+    canvasSvg._cursor.setAttribute('x1', cx); canvasSvg._cursor.setAttribute('x2', cx);
+    canvasSvg._cursorHit.setAttribute('x1', cx); canvasSvg._cursorHit.setAttribute('x2', cx);
+
+    paintAxis(W, k, X);
+  }
+
+  function niceStep(span, W) {
+    var cands = [25, 50, 100, 200, 250, 500, 1000, 2000];
+    var maxTicks = Math.max(2, Math.floor((W || 800) / 74));
+    for (var i = 0; i < cands.length; i++) if (span / cands[i] <= maxTicks) return cands[i];
+    return 2000;
+  }
+
+  function paintAxis(W, k, X) {
+    var H = 46;
+    axisSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    axisSvg.setAttribute('width', W);
+    axisSvg.setAttribute('height', H);
+    axisSvg.style.width = W + 'px';
+    axisSvg.style.height = H + 'px';
+    axisSvg.innerHTML = '';
+
+    ERAS.forEach(function (er, i) {
+      var a = Math.max(er.a, view.a), b = Math.min(er.b, view.b);
+      if (b <= a) return;
+      var x = X(a), w = X(b) - x;
+      axisSvg.appendChild(el('rect', { x: x, y: 0, width: w, height: 15, fill: i % 2 ? '#f6f2ea' : '#f1ece1' }));
+      if (w > 78) {
+        var t = el('text', { 'class': 'tl-era', x: x + 6, y: 11 });
+        t.textContent = er.name;
+        axisSvg.appendChild(t);
+      }
+    });
+    axisSvg.appendChild(el('line', { x1: 0, y1: 15.5, x2: W, y2: 15.5, stroke: '#e7dfd0' }));
+
+    var step = niceStep(view.b - view.a, W);
+    var first = Math.ceil(view.a / step) * step;
+    for (var yr = first; yr <= view.b; yr += step) {
+      var x = X(yr);
+      axisSvg.appendChild(el('line', { x1: x, y1: 16, x2: x, y2: 21, stroke: '#c9bda8' }));
+      var label = yr === 0 ? '1 BCE' : fmtYear(yr);
+      var tickText = el('text', { 'class': 'tl-tick', x: x + 4, y: 33 });
+      tickText.textContent = label;
+      axisSvg.appendChild(tickText);
+      axisSvg.appendChild(el('line', { x1: x, y1: 21, x2: x, y2: 46, stroke: '#efe9dd' }));
+    }
+    var cx = X(cursorYear);
+    if (cx > -2 && cx < W + 2) {
+      var handle = el('g', { 'class': 'tl-cursor-handle' });
+      handle.appendChild(el('line', { x1: cx, y1: 15, x2: cx, y2: 46, stroke: '#e13a00', 'stroke-width': 1.5 }));
+      handle.appendChild(el('path', { d: 'M' + (cx - 6) + ' 0 L' + (cx + 6) + ' 0 L' + cx + ' 8 Z', fill: '#e13a00' }));
+      axisSvg.appendChild(handle);
+    }
+  }
+
+  /* ---------- view helpers ---------- */
+  function setView(a, b, opts) {
+    var minSpan = 30, maxSpan = MAXY - MINY;
+    var span = b - a;
+    if (span < minSpan) { var c = (a + b) / 2; a = c - minSpan / 2; b = c + minSpan / 2; span = minSpan; }
+    if (span > maxSpan) { a = MINY; b = MAXY; }
+    if (a < MINY) { b += MINY - a; a = MINY; }
+    if (b > MAXY) { a -= b - MAXY; b = MAXY; }
+    if (a < MINY) a = MINY;
+    if (b > MAXY) b = MAXY;
+    view.a = a; view.b = b;
+    paint();
+  }
+  function zoomAt(factor, anchorPx) {
+    var W = canvas.clientWidth || 1;
+    var span = view.b - view.a;
+    var yAnchor = view.a + (anchorPx / W) * span;
+    setView(yAnchor - (yAnchor - view.a) * factor, yAnchor + (view.b - yAnchor) * factor);
+  }
+  function panBy(dxPx) {
+    var W = canvas.clientWidth || 1;
+    var dy = -(dxPx / W) * (view.b - view.a);
+    setView(view.a + dy, view.b + dy);
+  }
+  function centerOn(a, b) {
+    var span = Math.max(b - a, 90);
+    var pad = span * 0.55;
+    setView(a - pad, b + pad);
+  }
+
+  /* ---------- cursor + readout ---------- */
+  function setCursor(yr, silent) {
+    cursorYear = Math.max(MINY, Math.min(MAXY, Math.round(yr)));
+    yearRange.value = cursorYear;
+    paint();
+    updateReadout();
+  }
+
+  function updateReadout() {
+    yearLabel.textContent = fmtYear(cursorYear);
+    var alive = DATA.entities.filter(function (e) { return e.start <= cursorYear && endOf(e) >= cursorYear; });
+    countLabel.textContent = alive.length + (alive.length === 1 ? ' entity' : ' entities') + ' across ' + new Set(alive.map(function (e) { return e.region; })).size + ' regions';
+    aliveBox.innerHTML = '';
+    if (!alive.length) {
+      var p = document.createElement('p');
+      p.className = 'tl-empty';
+      p.textContent = 'Nothing in this dataset is dated to ' + fmtYear(cursorYear) + '. Move the cursor or zoom in.';
+      aliveBox.appendChild(p);
+      return;
+    }
+    DATA.regions.forEach(function (r) {
+      var list = alive.filter(function (e) { return e.region === r.id; });
+      if (!list.length) return;
+      var row = document.createElement('div');
+      row.className = 'tl-group';
+      var dot = document.createElement('span');
+      dot.className = 'dot'; dot.style.background = r.color;
+      var nm = document.createElement('span');
+      nm.className = 'gname'; nm.textContent = r.name;
+      var items = document.createElement('div');
+      items.className = 'items';
+      list.forEach(function (e) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = e.name;
+        b.addEventListener('click', function () { lastPoint = null; selectEntity(e.id, true); });
+        items.appendChild(b);
+      });
+      row.appendChild(dot); row.appendChild(nm); row.appendChild(items);
+      aliveBox.appendChild(row);
+    });
+  }
+
+  /* ---------- selection ---------- */
+  var lastPoint = null;
+
+  function placeCard() {
+    var frame = document.querySelector('.tl-frame');
+    if (!frame) return;
+    var fr = frame.getBoundingClientRect();
+    var cardW = Math.min(340, fr.width - 24);
+    var cardH = detail.offsetHeight || 240;
+    var anchor = lastPoint;
+    if (!anchor && selected) {
+      var sel = document.querySelector('.tl-bar[data-id="' + selected + '"] rect');
+      if (sel) {
+        var sr = sel.getBoundingClientRect();
+        if (sr.width || sr.height) anchor = { x: sr.left + Math.min(sr.width, 120) * 0.5, y: sr.top + sr.height / 2 };
+      }
+    }
+    var x, y;
+    if (anchor && window.innerWidth > 720) {
+      x = anchor.x - fr.left + 16;
+      y = anchor.y - fr.top + 16;
+      if (x + cardW > fr.width - 12) x = anchor.x - fr.left - cardW - 16;
+      if (y + cardH > fr.height - 12) y = Math.max(12, anchor.y - fr.top - cardH - 16);
+      x = Math.max(12, Math.min(x, fr.width - cardW - 12));
+      y = Math.max(12, Math.min(y, Math.max(12, fr.height - cardH - 12)));
+    } else {
+      x = fr.width - cardW - 16;
+      y = 60;
+    }
+    if (window.innerWidth <= 720) { detail.style.left = ''; detail.style.top = ''; }
+    else { detail.style.left = x + 'px'; detail.style.top = y + 'px'; }
+    if (window.innerWidth > 720 && detail.getAttribute('data-open') === 'true') {
+      var cr = detail.getBoundingClientRect();
+      if (cr.bottom > window.innerHeight - 12) {
+        window.scrollBy({ top: Math.min(cr.bottom - window.innerHeight + 20, cr.top - 80), behavior: 'smooth' });
+      }
+    }
+  }
+
+  function selectEntity(id, center) {
+    var e = null;
+    if (id.indexOf('M:') === 0) {
+      var mid = id.slice(2);
+      for (var i = 0; i < DATA.milestones.length; i++) if (DATA.milestones[i].id === mid) e = DATA.milestones[i];
+      if (!e) return;
+      showMilestone(e);
+      return;
+    }
+    for (var j = 0; j < DATA.entities.length; j++) if (DATA.entities[j].id === id) e = DATA.entities[j];
+    if (!e) return;
+    selected = id;
+    var r = regionOf(e.region);
+    document.getElementById('d-name').textContent = e.name;
+    var kick = document.getElementById('d-kicker');
+    kick.innerHTML = '<span class="dot" style="background:' + r.color + '"></span>' + r.name;
+    document.getElementById('d-dates').textContent = fmtRange(e.start, e.end);
+    var flag = document.getElementById('d-flag');
+    flag.textContent = certaintyWord(e.certainty);
+    flag.setAttribute('data-c', e.certainty);
+    var note = document.getElementById('d-note');
+    note.textContent = e.note || '';
+    note.style.display = e.note ? '' : 'none';
+    var ph = document.getElementById('d-phases');
+    ph.innerHTML = '';
+    (e.phases || []).forEach(function (p) {
+      var li = document.createElement('li');
+      li.textContent = p[0] + ' \u00b7 ' + fmtRange(p[1], p[2]);
+      ph.appendChild(li);
+    });
+    ph.style.display = (e.phases && e.phases.length) ? '' : 'none';
+    var src = document.getElementById('d-src');
+    src.href = 'https://en.wikipedia.org/wiki/' + e.wiki;
+    detail.setAttribute('data-open', 'true');
+    if (center) centerOn(e.start, endOf(e));
+    placeCard();
+    document.querySelectorAll('.tl-bar').forEach(function (n) {
+      n.setAttribute('data-sel', n.getAttribute('data-id') === id ? 'true' : 'false');
+    });
+    try { history.replaceState(null, '', '#' + id); } catch (err) {}
+    paint();
+  }
+
+  function showMilestone(m) {
+    selected = 'M:' + m.id;
+    document.getElementById('d-name').textContent = m.name;
+    document.getElementById('d-kicker').innerHTML = '<span class="dot" style="background:#8a8378"></span>Milestone';
+    document.getElementById('d-dates').textContent = fmtYear(m.year);
+    var flag = document.getElementById('d-flag');
+    flag.textContent = certaintyWord(m.certainty);
+    flag.setAttribute('data-c', m.certainty);
+    var note = document.getElementById('d-note');
+    note.textContent = m.note || '';
+    note.style.display = m.note ? '' : 'none';
+    document.getElementById('d-phases').style.display = 'none';
+    document.getElementById('d-src').href = 'https://en.wikipedia.org/wiki/' + m.wiki;
+    detail.setAttribute('data-open', 'true');
+    placeCard();
+    document.querySelectorAll('.tl-bar').forEach(function (n) {
+      n.setAttribute('data-sel', n.getAttribute('data-id') === selected ? 'true' : 'false');
+    });
+    paint();
+  }
+
+  /* ---------- search ---------- */
+  function runSearch(q) {
+    var query = norm(q.trim());
+    resultsBox.innerHTML = '';
+    if (!query) { resultsBox.setAttribute('data-open', 'false'); return; }
+    var hits = DATA.entities.filter(function (e) {
+      return norm(e.name).indexOf(query) >= 0 || norm(regionOf(e.region).name).indexOf(query) >= 0;
+    }).sort(function (x, y) {
+      var xs = norm(x.name).indexOf(query), ys = norm(y.name).indexOf(query);
+      return xs - ys || x.start - y.start;
+    }).slice(0, 9);
+    if (!hits.length) {
+      var d = document.createElement('div');
+      d.className = 'r-empty';
+      d.textContent = 'No match for \u201c' + q.trim() + '\u201d. Try a shorter spelling.';
+      resultsBox.appendChild(d);
+    } else {
+      hits.forEach(function (e) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        var nm = document.createElement('span');
+        nm.textContent = e.name;
+        var rg = document.createElement('span');
+        rg.className = 'r-region';
+        rg.textContent = fmtRange(e.start, e.end);
+        b.appendChild(nm); b.appendChild(rg);
+        b.addEventListener('click', function () {
+          searchInput.value = e.name;
+          resultsBox.setAttribute('data-open', 'false');
+          lastPoint = null;
+          selectEntity(e.id, true);
+        });
+        resultsBox.appendChild(b);
+      });
+    }
+    resultsBox.setAttribute('data-open', 'true');
+  }
+
+  /* ---------- chips ---------- */
+  function buildChips() {
+    chipsBox.innerHTML = '';
+    DATA.regions.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tl-chip';
+      b.setAttribute('aria-pressed', hidden[r.id] ? 'false' : 'true');
+      b.innerHTML = '<span class="dot" style="background:' + r.color + '"></span>' + r.name;
+      b.addEventListener('click', function () {
+        hidden[r.id] = !hidden[r.id];
+        b.setAttribute('aria-pressed', hidden[r.id] ? 'false' : 'true');
+        layout(); build(); paint();
+      });
+      chipsBox.appendChild(b);
+    });
+    var mb = document.createElement('button');
+    mb.type = 'button';
+    mb.className = 'tl-chip';
+    mb.setAttribute('aria-pressed', hidden.milestones ? 'false' : 'true');
+    mb.innerHTML = '<span class="dot" style="background:#8a8378;border-radius:50%"></span>Milestones';
+    mb.addEventListener('click', function () {
+      hidden.milestones = !hidden.milestones;
+      mb.setAttribute('aria-pressed', hidden.milestones ? 'false' : 'true');
+      build(); paint();
+    });
+    chipsBox.appendChild(mb);
+  }
+
+  /* ---------- interaction ---------- */
+  var dragging = false, dragStart = 0, dragMoved = 0, suppressClick = false;
+
+  var downTarget = null;
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.cancelable) e.preventDefault();
+    downTarget = e.target;
+    dragging = true; dragStart = e.clientX; dragMoved = 0;
+    canvas.setAttribute('data-dragging', 'true');
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - dragStart;
+    dragMoved += Math.abs(dx - (dragMoved === 0 ? 0 : 0));
+    if (Math.abs(dx) > 3) {
+      panBy(dx);
+      dragStart = e.clientX;
+      dragMoved = Math.abs(dx);
+      suppressClick = true;
+    }
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    dragging = false;
+    canvas.removeAttribute('data-dragging');
+    var tapped = dragMoved < 4;
+    if (tapped) {
+      var g = barFrom(downTarget || e.target);
+      if (g) {
+        lastPoint = { x: e.clientX, y: e.clientY };
+        selectEntity(g.getAttribute('data-id'), false);
+        suppressClick = true;
+      }
+    }
+    downTarget = null;
+    setTimeout(function () { suppressClick = false; }, 80);
+  });
+  canvas.addEventListener('pointercancel', function () { dragging = false; canvas.removeAttribute('data-dragging'); });
+
+  canvas.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      var r = canvas.getBoundingClientRect();
+      zoomAt(e.deltaY > 0 ? 1.15 : 0.87, e.clientX - r.left);
+    } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      e.preventDefault();
+      panBy(e.deltaX * 1.6);
+    }
+  }, { passive: false });
+
+  /* pinch */
+  var pinchDist = 0;
+  canvas.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 2) {
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2 && pinchDist) {
+      e.preventDefault();
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      var r = canvas.getBoundingClientRect();
+      var mid = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - r.left;
+      if (d > 0 && pinchDist > 0) zoomAt(pinchDist / d, mid);
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; }, { passive: true });
+
+  /* hover tooltip + bar clicks */
+  function barFrom(target) {
+    while (target && target !== canvas && !(target.classList && target.classList.contains('tl-bar'))) target = target.parentNode;
+    return target && target.classList && target.classList.contains('tl-bar') ? target : null;
+  }
+  canvas.addEventListener('mousemove', function (e) {
+    if (dragging) { tip.setAttribute('data-on', 'false'); return; }
+    var g = barFrom(e.target);
+    if (!g) { tip.setAttribute('data-on', 'false'); return; }
+    var id = g.getAttribute('data-id');
+    var name, sub;
+    if (id.indexOf('M:') === 0) {
+      var m = null;
+      DATA.milestones.forEach(function (x) { if ('M:' + x.id === id) m = x; });
+      name = m.name; sub = fmtYear(m.year) + ' \u00b7 milestone';
+    } else {
+      var it = null;
+      DATA.entities.forEach(function (x) { if (x.id === id) it = x; });
+      name = it.name; sub = fmtRange(it.start, it.end) + ' \u00b7 ' + regionOf(it.region).name;
+    }
+    tip.innerHTML = '<b></b><span></span>';
+    tip.querySelector('b').textContent = name;
+    tip.querySelector('span').textContent = sub;
+    var cr = canvas.getBoundingClientRect();
+    var x = e.clientX - cr.left + 14, y = e.clientY - cr.top + 12;
+    tip.style.left = Math.min(x, cr.width - 190) + 'px';
+    tip.style.top = y + 'px';
+    tip.setAttribute('data-on', 'true');
+  });
+  canvas.addEventListener('mouseleave', function () { tip.setAttribute('data-on', 'false'); });
+
+  canvas.addEventListener('click', function (e) {
+    if (suppressClick) { suppressClick = false; return; }
+    if (e.detail === 0) { /* keyboard activation */ }
+    var g = barFrom(e.target);
+    if (g) { lastPoint = { x: e.clientX, y: e.clientY }; selectEntity(g.getAttribute('data-id'), false); }
+  });
+
+  /* axis click / drag sets cursor */
+  var axisDragging = false;
+  function cursorFromEvent(e) {
+    var r = axisSvg.getBoundingClientRect();
+    var f = (e.clientX - r.left) / r.width;
+    return view.a + f * (view.b - view.a);
+  }
+  axisSvg.addEventListener('pointerdown', function (e) {
+    axisDragging = true;
+    if (e.cancelable) e.preventDefault();
+    try { axisSvg.setPointerCapture(e.pointerId); } catch (err) {}
+    setCursor(cursorFromEvent(e));
+  });
+  axisSvg.addEventListener('pointermove', function (e) {
+    if (!axisDragging) return;
+    setCursor(cursorFromEvent(e));
+  });
+  axisSvg.addEventListener('pointerup', function () { axisDragging = false; });
+
+  yearRange.addEventListener('input', function () { setCursor(parseFloat(yearRange.value)); });
+  document.getElementById('tl-zoom-in').addEventListener('click', function () { zoomAt(0.62, canvas.clientWidth / 2); });
+  document.getElementById('tl-zoom-out').addEventListener('click', function () { zoomAt(1.6, canvas.clientWidth / 2); });
+  document.getElementById('tl-fit').addEventListener('click', function () { setView(MINY, MAXY); });
+
+  searchInput.addEventListener('input', function () { runSearch(searchInput.value); });
+  searchInput.addEventListener('focus', function () { if (searchInput.value) runSearch(searchInput.value); });
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var first = resultsBox.querySelector('button');
+      if (first) first.click();
+    } else if (e.key === 'Escape') {
+      resultsBox.setAttribute('data-open', 'false');
+      searchInput.blur();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.tl-search')) resultsBox.setAttribute('data-open', 'false');
+  });
+  document.getElementById('tl-detail-close').addEventListener('click', function () {
+    detail.setAttribute('data-open', 'false');
+    selected = null;
+    document.querySelectorAll('.tl-bar').forEach(function (n) { n.setAttribute('data-sel', 'false'); });
+  });
+
+  /* ---------- boot ---------- */
+  layout();
+  buildChips();
+  build();
+  yearRange.min = MINY; yearRange.max = MAXY; yearRange.value = cursorYear;
+  paint();
+  updateReadout();
+  window.addEventListener('resize', function () { paint(); if (detail.getAttribute('data-open') === 'true') placeCard(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && detail.getAttribute('data-open') === 'true') {
+      detail.setAttribute('data-open', 'false');
+      selected = null;
+      document.querySelectorAll('.tl-bar').forEach(function (n) { n.setAttribute('data-sel', 'false'); });
+    }
+  });
+  if (window.ResizeObserver) new ResizeObserver(paint).observe(canvas);
+  var hash = (location.hash || '').replace('#', '');
+  if (hash) {
+    var found = DATA.entities.some(function (e) { return e.id === hash; });
+    if (found) selectEntity(hash, true);
+  }
+  canvas.setAttribute('data-ready', 'true');
+})();
+
+</script>
+</body>
+</html>
