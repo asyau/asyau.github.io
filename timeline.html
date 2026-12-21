@@ -92,8 +92,7 @@ main{flex:1}
 .tl-bar{cursor:pointer}
 .tl-bar:hover .tl-bar-fill{filter:brightness(.92)}
 .tl-bar[data-sel="true"] .tl-bar-fill{stroke:#121212;stroke-width:2;stroke-dasharray:none}
-.tl-bar-label{font-family:'Inter',system-ui,sans-serif;font-size:10px;fill:#fff;pointer-events:none;dominant-baseline:middle}
-.tl-bar-label[data-out="true"]{fill:#5f5a54}
+.tl-bar-label{font-family:'Inter',system-ui,sans-serif;font-size:10px;font-weight:500;fill:#fff;pointer-events:none;dominant-baseline:middle}
 .tl-phase{stroke:rgba(255,255,255,.65);stroke-width:1}
 .tl-lane-rule{stroke:#f3efe7;stroke-width:1}
 .tl-cursor{stroke:var(--accent);stroke-width:1.5;pointer-events:none}
@@ -264,7 +263,6 @@ body.card-open .tl-readout,body.card-open .tl-hint{display:none}
 .tl-app .tl-zoom .tl-btn:hover{background:#f4efe6;border-radius:999px}
 .tl-app .tl-zoom .tl-btn#tl-fit{font-size:9.5px;letter-spacing:.06em;font-family:'IBM Plex Mono',monospace;color:var(--muted);padding:0 8px}
 .tl-span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.04em;color:var(--muted);padding:0 8px;white-space:nowrap}
-.tl-bar-label[data-out="true"]{fill:#5f5a54;font-size:9.5px;font-weight:500}
 @media (max-width:760px){ .tl-span{display:none} }
 
 html,body{overscroll-behavior:none;overscroll-behavior-x:none}
@@ -541,11 +539,39 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
     return Math.max(0, total - (canvas.clientHeight || 0));
   }
   var world = document.getElementById('tl-world');
-  function applyTy() {
-    ty = Math.max(0, Math.min(ty, maxTy()));
+  var SOFT_Y = 90;
+  function tyTransform() {
     var t = 'translateY(' + (-ty) + 'px)';
     if (world) world.style.transform = t;
     labelsBox.style.transform = t;
+  }
+  function applyTy() {
+    ty = Math.max(0, Math.min(ty, maxTy()));
+    tyTransform();
+  }
+  function panTy(dyPx) {
+    var mx = maxTy();
+    ty = ty + dyPx;
+    if (ty < -SOFT_Y) ty = -SOFT_Y;
+    if (ty > mx + SOFT_Y) ty = mx + SOFT_Y;
+    tyTransform();
+  }
+  function settleTy() {
+    if (settleTyRaf) { cancelAnimationFrame(settleTyRaf); settleTyRaf = 0; }
+    var mx = maxTy();
+    var to = Math.max(0, Math.min(ty, mx));
+    if (Math.abs(to - ty) < 0.5) { ty = to; tyTransform(); return; }
+    var from = ty, t0 = 0;
+    function step(now) {
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / SETTLE_MS);
+      var e = 1 - Math.pow(1 - k, 3);
+      ty = from + (to - from) * e;
+      tyTransform();
+      if (k < 1) { settleTyRaf = requestAnimationFrame(step); }
+      else { settleTyRaf = 0; ty = to; tyTransform(); }
+    }
+    settleTyRaf = requestAnimationFrame(step);
   }
   var cursorYear = -500;
   var hidden = {};
@@ -554,6 +580,16 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   var MS_H = 34;
   var SUB = 20;
 
+  /* approximate Inter 10px/500 advance widths, used to fit and truncate in-bar labels */
+  function charW(c) {
+    var u = c.charCodeAt(0);
+    if (u === 32) return 2.9;
+    if (u >= 65 && u <= 90) return 6.7;
+    if (u >= 48 && u <= 57) return 5.9;
+    if ('ilj.,:;!|`'.indexOf(c) >= 0) return 2.7;
+    if ('mwMW'.indexOf(c) >= 0) return 8.4;
+    return 5.4;
+  }
   function el(name, attrs, text) {
     var n = document.createElementNS(SVGNS, name);
     if (attrs) for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
@@ -673,8 +709,10 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
         if (it.certainty === 'approx') { fill.setAttribute('stroke', l.region.color); fill.setAttribute('stroke-width', 1); fill.setAttribute('stroke-dasharray', '3 2'); }
         if (it.certainty === 'disputed') { fill.setAttribute('stroke', '#5f5a54'); fill.setAttribute('stroke-width', 1.2); fill.setAttribute('stroke-dasharray', '1.5 2.5'); fill.setAttribute('fill-opacity', '0.88'); }
         var label = el('text', { 'class': 'tl-bar-label', y: 0, x: 0 });
+        it._cw = [0];
+        for (var ci = 0; ci < it.name.length; ci++) it._cw.push(it._cw[ci] + charW(it.name.charAt(ci)));
         label.textContent = it.name;
-        bg.appendChild(fill); bg.appendChild(label);
+        bg.appendChild(fill);
         bg._fill = fill; bg._label = label; bg._it = it; bg._lane = l;
         it._g = bg;
         g.appendChild(bg);
@@ -685,6 +723,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
             bg.appendChild(ln); (bg._ph = bg._ph || []).push({ ln: ln, y: p[1] });
           });
         }
+        bg.appendChild(label);
       });
       var rule = el('line', { 'class': 'tl-lane-rule', x1: 0, y1: l.height - 0.5, x2: 4000, y2: l.height - 0.5 });
       g.appendChild(rule);
@@ -777,17 +816,13 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
       if (l._bg) { l._bg.setAttribute('width', W); l._bg.setAttribute('height', laneH); }
       if (l._note) l._note.style.display = visCount ? 'none' : '';
       if (l._rule) { l._rule.setAttribute('y1', laneH - 0.5); l._rule.setAttribute('y2', laneH - 0.5); }
-      var labelEnds = {};
-      var lastInRow = {};
-      l.items.forEach(function (it) {
-        var nx = lastInRow[it._row];
-        if (nx) nx._nextX = X(it.start);
-        lastInRow[it._row] = it;
-      });
+      /* pass 1: draw the bars and remember where every bar in a row sits */
+      var rowBars = {};
       l.items.forEach(function (it) {
         var bg = it._g;
         var x0 = X(it.start), x1 = X(endOf(it));
         var w = Math.max(1.6, x1 - x0);
+        it._x0 = x0; it._x1 = x1;
         if (it._row >= l.rows) { bg.style.display = 'none'; return; }
         var rowY = it._row * SUB + 2;
         var visible = x1 > -40 && x0 < W + 40;
@@ -797,49 +832,58 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
         f.setAttribute('x', x0);
         f.setAttribute('width', w);
         f.setAttribute('y', rowY);
-        var est = it.name.length * 5.15 + 10;
-        var lab = bg._label;
-        var visW = Math.min(x1, W) - Math.max(x0, 0);
-        var row = it._row;
-        var lastEnd = labelEnds[row] || -1e9;
-        var inX = Math.max(x0 + 7, 5);
-        if (visW > est && inX + est < W - 4) {
-          /* name inside the bar, fully on screen */
-          lab.style.display = '';
-          lab.setAttribute('data-out', 'false');
-          lab.setAttribute('text-anchor', 'start');
-          lab.setAttribute('x', inX);
-          lab.setAttribute('y', rowY + 8);
-          labelEnds[row] = inX + est;
-        } else {
-          /* bar too short for its name: set it beside the bar, right first, then left */
-          var outX = Math.max(x1, x0) + 6;
-          if (outX < 4) outX = 4;
-          var leftX = Math.max(x0, 0) - 6;
-          var limit = (it._nextX != null ? it._nextX - 4 : W - 6);
-          if (!narrow && outX > lastEnd + 3 && outX + est < Math.min(W - 6, limit)) {
-            lab.style.display = '';
-            lab.setAttribute('data-out', 'true');
-            lab.setAttribute('text-anchor', 'start');
-            lab.setAttribute('x', outX);
-            lab.setAttribute('y', rowY + 8);
-            labelEnds[row] = outX + est;
-          } else if (!narrow && leftX - est > 4 && leftX - est > lastEnd + 3) {
-            lab.style.display = '';
-            lab.setAttribute('data-out', 'true');
-            lab.setAttribute('text-anchor', 'end');
-            lab.setAttribute('x', leftX);
-            lab.setAttribute('y', rowY + 8);
-            labelEnds[row] = leftX;
-          } else { lab.style.display = 'none'; }
-        }
+        it._rowY = rowY;
+        (rowBars[it._row] = rowBars[it._row] || []).push(it);
         if (bg._ph) bg._ph.forEach(function (p) {
           p.ln.setAttribute('x1', X(p.y));
           p.ln.setAttribute('x2', X(p.y));
-          p.ln.setAttribute('y1', rowY + 1);
-          p.ln.setAttribute('y2', rowY + 14);
+          p.ln.setAttribute('y1', rowY + 10);
+          p.ln.setAttribute('y2', rowY + 15);
           p.ln.style.display = w > 26 ? '' : 'none';
         });
+      });
+
+      /* pass 2: every label sits inside its own bar, or is hidden.
+         A bar too narrow for its name hides the label; a bar wide enough for part
+         of it truncates with an ellipsis. Never outside, never over the edge. */
+      l.items.forEach(function (it) {
+        var lab = it._g._label;
+        if (!lab || it._row >= l.rows || it._x1 === undefined || it._g.style.display === 'none') {
+          if (lab) lab.style.display = 'none';
+          return;
+        }
+        var x0 = it._x0, x1 = it._x1;
+        var left = Math.max(x0, 0) + 7;
+        var right = Math.min(x1, W) - 5;
+        var avail = right - left;
+        if (avail < 34) { lab.style.display = 'none'; return; }
+        var full = it.name;
+        var cw = it._cw || [0, full.length * 5.4];
+        var modelFull = cw[full.length] || 1;
+        /* measure the real width of the name once, then scale the width model by it */
+        if (it._w == null) {
+          var keep = lab.textContent;
+          lab.style.display = '';
+          lab.textContent = full;
+          try { it._w = lab.getComputedTextLength() || 0; } catch (err) { it._w = 0; }
+          lab.textContent = keep;
+        }
+        var fullW = it._w || modelFull * 1.18;
+        var scale = fullW / modelFull;
+        var text = full;
+        if (fullW > avail) {
+          var budget = (avail - 5.6) / scale;      /* room for the ellipsis */
+          var k = full.length;
+          while (k > 0 && cw[k] > budget) k--;
+          var cut = full.slice(0, k).replace(/[\s,;:\u2013-]+$/, '');
+          if (cut.length < 5) { lab.style.display = 'none'; return; }
+          text = cut + '\u2026';
+        }
+        if (lab._txt !== text) { lab.textContent = text; lab._txt = text; }
+        lab.style.display = '';
+        lab.setAttribute('text-anchor', 'start');
+        lab.setAttribute('x', left);
+        lab.setAttribute('y', it._rowY + 8);
       });
       y += laneH;
     });
@@ -915,11 +959,15 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   }
 
   /* ---------- view helpers ---------- */
+  var MIN_SPAN = 4;               /* deepest zoom: four years across the viewport */
+  var MAX_SPAN = MAXY - MINY;     /* fit-all: the whole 3500 BCE - 2026 span */
+  var SETTLE_MS = 200;
+  var settleRaf = 0, settleTyRaf = 0;
+
   function setView(a, b, opts) {
-    var minSpan = 12, maxSpan = MAXY - MINY;
     var span = b - a;
-    if (span < minSpan) { var c = (a + b) / 2; a = c - minSpan / 2; b = c + minSpan / 2; span = minSpan; }
-    if (span > maxSpan) { a = MINY; b = MAXY; }
+    if (span < MIN_SPAN) { var c = (a + b) / 2; a = c - MIN_SPAN / 2; b = c + MIN_SPAN / 2; span = MIN_SPAN; }
+    if (span > MAX_SPAN) { a = MINY; b = MAXY; }
     if (a < MINY) { b += MINY - a; a = MINY; }
     if (b > MAXY) { a -= b - MAXY; b = MAXY; }
     if (a < MINY) a = MINY;
@@ -927,12 +975,48 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
     view.a = a; view.b = b;
     if (opts && opts.defer) schedulePaint(); else paint();
   }
+
+  /* a gesture may push past the ends; the view rubber-bands and settleView() eases it back */
+  function setViewSoft(a, b) {
+    var span = b - a;
+    var softMax = MAX_SPAN * 1.06;
+    if (span > softMax) { var c = (a + b) / 2; a = c - softMax / 2; b = c + softMax / 2; span = softMax; }
+    if (span < MIN_SPAN) { var c2 = (a + b) / 2; a = c2 - MIN_SPAN / 2; b = c2 + MIN_SPAN / 2; span = MIN_SPAN; }
+    var over = span * 0.10;
+    if (a < MINY - over) { var sh = (MINY - over) - a; a += sh; b += sh; }
+    if (b > MAXY + over) { a -= b - (MAXY + over); b = MAXY + over; }
+    view.a = a; view.b = b;
+    schedulePaint();
+  }
+
+  function settleView() {
+    if (settleRaf) { cancelAnimationFrame(settleRaf); settleRaf = 0; }
+    var a = view.a, b = view.b;
+    if (b - a > MAX_SPAN) { a = MINY; b = MAXY; }
+    if (a < MINY) { b += MINY - a; a = MINY; }
+    if (b > MAXY) { a -= b - MAXY; b = MAXY; }
+    if (a < MINY) a = MINY;
+    if (b > MAXY) b = MAXY;
+    if (Math.abs(a - view.a) < 0.05 && Math.abs(b - view.b) < 0.05) { view.a = a; view.b = b; return; }
+    var sa = view.a, sb = view.b, t0 = 0;
+    function step(now) {
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / SETTLE_MS);
+      var e = 1 - Math.pow(1 - k, 3);
+      view.a = sa + (a - sa) * e;
+      view.b = sb + (b - sb) * e;
+      paint();
+      if (k < 1) { settleRaf = requestAnimationFrame(step); }
+      else { settleRaf = 0; view.a = a; view.b = b; paint(); }
+    }
+    settleRaf = requestAnimationFrame(step);
+  }
+
   function zoomAt(factor, anchorPx) {
-    setTimeout(applyTy, 0);
     var W = canvas.clientWidth || 1;
     var span = view.b - view.a;
     var yAnchor = view.a + (anchorPx / W) * span;
-    setView(yAnchor - (yAnchor - view.a) * factor, yAnchor + (view.b - yAnchor) * factor);
+    setViewSoft(yAnchor - (yAnchor - view.a) * factor, yAnchor + (view.b - yAnchor) * factor);
   }
   var rafQueued = false;
   function schedulePaint() {
@@ -943,7 +1027,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   function panBy(dxPx) {
     var W = canvas.clientWidth || 1;
     var dy = -(dxPx / W) * (view.b - view.a);
-    setView(view.a + dy, view.b + dy, { defer: true });
+    setViewSoft(view.a + dy, view.b + dy);
   }
   function centerOn(a, b) {
     var span = Math.max(b - a, 90);
@@ -1214,7 +1298,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   canvas.addEventListener('pointermove', function (e) {
     if (!dragging) return;
     var dy = e.clientY - dragStartY;
-    if (Math.abs(dy) > 2) { ty -= dy; applyTy(); dragStartY = e.clientY; dragMoved = Math.max(dragMoved, Math.abs(dy)); suppressClick = true; }
+    if (Math.abs(dy) > 1) { panTy(-dy); dragStartY = e.clientY; dragMoved = Math.max(dragMoved, Math.abs(dy)); suppressClick = true; }
     var dx = e.clientX - dragStart;
     dragMoved += Math.abs(dx - (dragMoved === 0 ? 0 : 0));
     if (Math.abs(dx) > 3) {
@@ -1227,6 +1311,8 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   canvas.addEventListener('pointerup', function (e) {
     dragging = false;
     canvas.removeAttribute('data-dragging');
+    settleView();
+    settleTy();
     var tapped = dragMoved < 4;
     if (tapped) {
       var g = barFrom(downTarget || e.target);
@@ -1242,20 +1328,75 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   });
   canvas.addEventListener('pointercancel', function () { dragging = false; canvas.removeAttribute('data-dragging'); });
 
-  canvas.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    var scale = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? canvas.clientHeight : 1);
+  /* ---------- gestures: wheel = two-finger scroll, ctrl+wheel = trackpad pinch ---------- */
+  var SCROLLABLE = '.tl-detail,.tl-cmd,.tl-pop,.tl-panel,.tl-readout-body,.tl-results';
+  var ZOOM_GAIN = 0.015;   /* a Mac pinch arrives as many small ctrl+wheel deltas */
+  var PAN_GAIN = 1;
+  var accDx = 0, accDy = 0, accZoom = 1, accAnchor = 0, accQueued = false, wheelIdle = 0;
+
+  function insideScrollable(t) { return !!(t && t.closest && t.closest(SCROLLABLE)); }
+  function wheelScale(e) { return e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? (canvas.clientHeight || 800) : 1); }
+  function flushGesture() {
+    accQueued = false;
+    if (accZoom !== 1) { zoomAt(accZoom, accAnchor); accZoom = 1; }
+    if (accDx) { panBy(accDx * PAN_GAIN); accDx = 0; }
+    if (accDy) { panTy(accDy); accDy = 0; }
+  }
+  function queueGesture() {
+    if (accQueued) return;
+    accQueued = true;
+    requestAnimationFrame(flushGesture);
+  }
+  function endGestureSoon() {
+    clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(function () { flushGesture(); settleView(); settleTy(); }, 180);
+  }
+  function onWheel(e) {
+    if (insideScrollable(e.target)) return;
+    if (e.cancelable) e.preventDefault();
+    var k = wheelScale(e);
+    var dx = e.deltaX * k, dy = e.deltaY * k;
     if (e.ctrlKey || e.metaKey) {
-      /* trackpad pinch arrives as ctrl+wheel: zoom around the pointer */
       var r = canvas.getBoundingClientRect();
-      var factor = Math.exp(e.deltaY * scale * 0.0035);
-      zoomAt(Math.max(0.5, Math.min(2, factor)), e.clientX - r.left);
-      return;
+      accZoom = Math.max(0.05, Math.min(20, accZoom * Math.exp(dy * ZOOM_GAIN)));
+      accAnchor = e.clientX - r.left;
+    } else {
+      accDx += dx;
+      accDy += dy;
     }
-    var dx = e.deltaX * scale, dy = e.deltaY * scale;
-    if (dx) panBy(dx * 1.5);
-    if (dy) { ty += dy; applyTy(); }
-  }, { passive: false });
+    queueGesture();
+    endGestureSoon();
+  }
+  document.addEventListener('wheel', onWheel, { passive: false });
+
+  /* Safari delivers a trackpad pinch as gesture events, not ctrl+wheel */
+  var gestureOn = false, gSpan0 = 0, gA0 = 0, gAnchorFrac = 0.5;
+  function onGestureStart(e) {
+    if (e.cancelable) e.preventDefault();
+    if (insideScrollable(e.target)) return;
+    gestureOn = true;
+    gSpan0 = view.b - view.a;
+    gA0 = view.a;
+    var r = canvas.getBoundingClientRect();
+    gAnchorFrac = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+  }
+  function onGestureChange(e) {
+    if (e.cancelable) e.preventDefault();
+    if (!gestureOn) return;
+    var span = gSpan0 / (e.scale || 1);
+    var anchorYear = gA0 + gAnchorFrac * gSpan0;
+    setViewSoft(anchorYear - gAnchorFrac * span, anchorYear + (1 - gAnchorFrac) * span);
+  }
+  function onGestureEnd(e) {
+    if (e.cancelable) e.preventDefault();
+    if (!gestureOn) return;
+    gestureOn = false;
+    settleView();
+    settleTy();
+  }
+  document.addEventListener('gesturestart', onGestureStart, { passive: false });
+  document.addEventListener('gesturechange', onGestureChange, { passive: false });
+  document.addEventListener('gestureend', onGestureEnd, { passive: false });
 
   /* pinch */
   var pinchDist = 0;
@@ -1274,7 +1415,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
       pinchDist = d;
     }
   }, { passive: false });
-  canvas.addEventListener('touchend', function () { pinchDist = 0; }, { passive: true });
+  canvas.addEventListener('touchend', function () { if (pinchDist) { pinchDist = 0; settleView(); settleTy(); } }, { passive: true });
 
   /* hover tooltip + bar clicks */
   function barFrom(target) {
