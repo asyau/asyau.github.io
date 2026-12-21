@@ -76,11 +76,15 @@ main{flex:1}
 .tl-axisbox{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:ew-resize;touch-action:pan-y}
 .tl-axisbox svg{display:block;width:100%}
 .tl-body{display:grid;grid-template-columns:var(--labelw) 1fr;border-radius:0 0 13px 13px;overflow:hidden}
-.tl-labels{border-right:1px solid var(--line);background:#fdfcfa}
-.tl-lane-label{display:flex;align-items:flex-start;gap:7px;padding:7px 10px;box-sizing:border-box;border-bottom:1px solid #f3efe7}
+.tl-labels{position:relative;overflow:hidden;border-right:1px solid var(--line);background:#fdfcfa}
+.tl-labels-inner{position:absolute;top:0;left:0;right:0;will-change:transform}
+.tl-lane-label{position:absolute;left:0;right:0;display:flex;align-items:flex-start;gap:7px;padding:7px 10px;box-sizing:border-box;border-bottom:1px solid #f3efe7;overflow:hidden}
 .tl-lane-label:last-child{border-bottom:0}
 .tl-lane-label .dot{width:9px;height:9px;border-radius:2px;margin-top:3px;flex:none}
-.tl-lane-label .nm{font-family:'IBM Plex Mono',monospace;font-size:9.5px;line-height:1.35;letter-spacing:.03em;text-transform:uppercase;color:#5f5a54;min-width:0;word-break:normal;overflow:hidden}
+.tl-lane-label .nm{font-family:'IBM Plex Mono',monospace;font-size:9.5px;line-height:1.35;letter-spacing:.03em;text-transform:uppercase;color:#5f5a54;min-width:0;word-break:normal;overflow:hidden;flex:1 1 auto}
+.tl-lane-label .full,.tl-lane-label .short{display:block}
+.tl-lane-label[data-tight="1"] .full,.tl-lane-label[data-tight="1"] .short{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-lane-label[data-tight="1"] .ct{display:none}
 .tl-lane-label .short{display:none}
 .tl-lane-label .ct{display:block;font-size:9px;letter-spacing:.02em;color:#a49c90;text-transform:none;margin-top:2px}
 .tl-canvas{position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -180,7 +184,7 @@ html,body{margin:0;padding:0}
 .tl-app .tl-axisrow{position:absolute;top:0;left:0;right:0;height:40px;z-index:9;border-bottom:1px solid var(--line);border-radius:0;background:rgba(251,250,249,.95);backdrop-filter:blur(8px)}
 .tl-app .tl-axisrow .tl-corner{font-size:9px;padding:0 8px 6px}
 .tl-app .tl-body{position:absolute;top:40px;left:0;right:0;bottom:0;border-radius:0;overflow:hidden}
-.tl-app .tl-labels{will-change:transform}
+.tl-app .tl-labels-inner{will-change:transform}
 .tl-app .tl-canvas{height:100%;overflow:hidden;cursor:grab}
 .tl-app .tl-canvas svg{will-change:transform}
 .tl-app .tl-detail{position:absolute;z-index:30}
@@ -539,11 +543,12 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
     return Math.max(0, total - (canvas.clientHeight || 0));
   }
   var world = document.getElementById('tl-world');
+  var labelsInner = null;
   var SOFT_Y = 90;
   function tyTransform() {
     var t = 'translateY(' + (-ty) + 'px)';
     if (world) world.style.transform = t;
-    labelsBox.style.transform = t;
+    if (labelsInner) labelsInner.style.transform = t;
   }
   function applyTy() {
     ty = Math.max(0, Math.min(ty, maxTy()));
@@ -662,6 +667,9 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   /* ---------- build ---------- */
   function build() {
     labelsBox.innerHTML = '';
+    labelsInner = document.createElement('div');
+    labelsInner.className = 'tl-labels-inner';
+    labelsBox.appendChild(labelsInner);
     canvasSvg.innerHTML = '';
     axisSvg.innerHTML = '';
     var defs = el('defs');
@@ -692,7 +700,8 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
       lab.className = 'tl-lane-label';
       lab.style.height = MS_H + 'px';
       lab.innerHTML = '<span class="dot" style="background:#8a8378;border-radius:50%"></span><span class="nm"><span class="full">Milestones</span><span class="short">Milestones</span><span class="ct">' + DATA.milestones.length + ' events</span></span>';
-      labelsBox.appendChild(lab);
+      labelsInner.appendChild(lab);
+      labelsInner._ms = lab;
     }
 
     /* region lanes */
@@ -738,7 +747,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
       lab2.className = 'tl-lane-label';
       lab2.style.height = l.height + 'px';
       lab2.innerHTML = '<span class="dot" style="background:' + l.region.color + '"></span><span class="nm"><span class="full">' + l.region.name + '</span><span class="short">' + (l.region.short || l.region.name) + '</span><span class="ct">' + l.items.length + ' entries</span></span>';
-      labelsBox.appendChild(lab2);
+      labelsInner.appendChild(lab2);
       l._labelEl = lab2;
     });
 
@@ -782,6 +791,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
     var y = 0;
     /* milestones */
     var msG = canvasSvg._msGroup;
+    if (labelsInner && labelsInner._ms) { labelsInner._ms.style.top = '0px'; labelsInner._ms.style.height = MS_H + 'px'; }
     if (msG) {
       var lastEnd = -1e9;
       Array.prototype.forEach.call(msG.children, function (g) {
@@ -811,7 +821,12 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
         if (endOf(it0) >= view.a && it0.start <= view.b) visCount++;
       }
       var laneH = visCount ? l.height : 26;
-      if (l._labelEl) { l._labelEl.style.height = laneH + 'px'; l._labelEl.style.opacity = visCount ? '1' : '0.55'; }
+      if (l._labelEl) {
+        l._labelEl.style.top = y + 'px';
+        l._labelEl.style.height = laneH + 'px';
+        l._labelEl.style.opacity = visCount ? '1' : '0.55';
+        l._labelEl.setAttribute('data-tight', laneH < 42 ? '1' : '0');
+      }
       g.setAttribute('transform', 'translate(0,' + y + ')');
       if (l._bg) { l._bg.setAttribute('width', W); l._bg.setAttribute('height', laneH); }
       if (l._note) l._note.style.display = visCount ? 'none' : '';
@@ -872,7 +887,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
         var scale = fullW / modelFull;
         var text = full;
         if (fullW > avail) {
-          var budget = (avail - 5.6) / scale;      /* room for the ellipsis */
+          var budget = (avail - 7.5) / scale;      /* room for the ellipsis */
           var k = full.length;
           while (k > 0 && cw[k] > budget) k--;
           var cut = full.slice(0, k).replace(/[\s,;:\u2013-]+$/, '');
@@ -898,6 +913,12 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
     canvasSvg._today.setAttribute('y2', totalH);
     canvasSvg._cursor.setAttribute('y2', totalH);
     canvasSvg._cursorHit.setAttribute('y2', totalH);
+    if (labelsInner) labelsInner.style.height = totalH + 'px';
+    /* the lane stack can get shorter when a zoom leaves fewer rows: keep the
+       gutter and the chart inside the same bounds so neither can scroll past its end */
+    var mxTy = Math.max(0, totalH - (canvas.clientHeight || 0));
+    if (ty > mxTy + SOFT_Y) { ty = mxTy + SOFT_Y; tyTransform(); }
+    else if (ty < -SOFT_Y) { ty = -SOFT_Y; tyTransform(); }
 
     /* today + cursor */
     var tx = X(TODAY), cx = X(cursorYear);
@@ -910,7 +931,7 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   }
 
   function niceStep(span, W) {
-    var cands = [25, 50, 100, 200, 250, 500, 1000, 2000];
+    var cands = [1, 2, 5, 10, 25, 50, 100, 200, 250, 500, 1000, 2000];
     var maxTicks = Math.max(2, Math.floor((W || 800) / 74));
     for (var i = 0; i < cands.length; i++) if (span / cands[i] <= maxTicks) return cands[i];
     return 2000;
@@ -1589,6 +1610,14 @@ html,body{overscroll-behavior:none;overscroll-behavior-x:none}
   /* ---------- boot ---------- */
   layout();
   buildChips();
+  /* a late-loading webfont changes every measured label width, so re-measure and repaint once it lands */
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () {
+      lanes.forEach(function (l) { l.items.forEach(function (it) { it._w = null; }); });
+      paint();
+    });
+  }
+
   build();
   yearRange.min = MINY; yearRange.max = MAXY; yearRange.value = cursorYear;
   paint();
